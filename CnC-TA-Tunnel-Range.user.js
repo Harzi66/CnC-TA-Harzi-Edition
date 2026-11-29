@@ -6,10 +6,10 @@
 // @author       Harzi66
 // @copyright    Copyright (c) 2026 Harzi66
 // @license      No license specified (all rights reserved)
-// @homepageURL  https://github.com/Harzi66/CnC-TA_Tunnel-_Range
-// @supportURL   https://github.com/Harzi66/CnC-TA_Tunnel-_Range/issues
-// @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA_Tunnel-_Range/main/CnC-TA-Tunnel-Range.user.js
-// @updateURL    https://raw.githubusercontent.com/Harzi66/CnC-TA_Tunnel-_Range/main/CnC-TA-Tunnel-Range.user.js
+// @homepageURL  https://github.com/Harzi66/CnC-TA_Tunnel-Range
+// @supportURL   https://github.com/Harzi66/CnC-TA_Tunnel-Range/issues
+// @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA_Tunnel-Range/main/CnC-TA-Tunnel-Range.user.js
+// @updateURL    https://raw.githubusercontent.com/Harzi66/CnC-TA_Tunnel-Range/main/CnC-TA-Tunnel-Range.user.js
 // @match        https://*.alliances.commandandconquer.com/*/index.aspx*
 // @grant        none
 // ==/UserScript==
