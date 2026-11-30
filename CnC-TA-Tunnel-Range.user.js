@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CnC-TA Tunnel Range
 // @namespace    https://github.com/Harzi66
-// @version      0.2.52
+// @version      0.2.55
 // @description  Displays tunnel ranges and evaluates nearby alliance tunnel activation from directly queried OFF data.
 // @author       Harzi66
 // @copyright    Copyright (c) 2026 Harzi66
@@ -16,7 +16,7 @@
 
 (() => {
     "use strict";
-    // Version 0.2.52: diagnostic inspection of uniquely assigned and overlapping outpost objects.
+    // Version 0.2.55: Editorial UI text updates; range selection and drawing behavior unchanged.
     const KEY = "cncta-tunnel-spawn-range";
     const POSITION_KEY = "cncta-tunnel-spawn-range-position";
     const MODULE_ID = "tunnel-spawn-range";
@@ -50,10 +50,10 @@
     }
     const LANGS = ["de", "en", "es", "fr"];
     const TXT = {
-      de:{title:"Tunnel Spawn Range",analysisLoad:"Auslastung",analysisRefresh:"OFF-Daten aktualisieren",analysisAverage:"Ø OFF (Top 5)",analysisNoBasesInRange:"Keine Basen im 4-Felder-Bereich",analysisNoOffInRange:"Keine Basen mit ermittelter OFF im 4-Felder-Bereich",analysisActiveInRange:"aktiv / im Bereich",analysisRequiredOff:"Aktivierung ab OFF",outpostTitle:"Vorposten in der 7-Felder-Range",outpostName:"Vorposten",outpostCoords:"Koordinaten",outpostLevel:"Stufe",outpostEmpty:"Keine Vorposten in dieser Tunnelrange",analysisBaseList:"Basen im 4-Felder-Bereich",analysisBaseShow:"Basen im Aktivierungsbereich – Einblenden",analysisBaseHide:"Basen im Aktivierungsbereich – Ausblenden",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = aktiviert · × = OFF zu niedrig · ? = OFF fehlt",analysisBaseHeaderBase:"Basis",analysisBaseHeaderCoords:"Koordinaten",analysisBaseHeaderOff:"OFF-Höhe",analysisNoActivatingBases:"Keine aktivierenden Basen",analysisGoToCoords:"Kartenansicht auf diese Koordinaten zentrieren",analysisBases:"Basen",analysisLoading:"Allianzbasen im Einzugsgebiet werden geprüft …",analysisMembers:"Allianzmitglieder werden abgefragt …",analysisNotLoaded:"Noch keine OFF-Daten – ↻ drücken",analysisNoData:"Keine OFF-Daten ermittelt",analysisNoAlliance:"Keine Allianz-Mitgliederdaten verfügbar",analysisNoTunnel:"Tunnel-Level auf der Karte nicht gefunden",analysisOffPending:"OFF-Werte werden geladen …",analysisOffMissing:"OFF-Werte nicht verfügbar",analysisPartial:"Daten unvollständig",analysisReady:"Auswertung aktuell",placeholder:"345:345",show:"Einblenden",hide:"Ausblenden",remove:"Entfernen",invalid:"Format: 345:345",duplicate:"Tunnel bereits vorhanden",tunnelRange:"Tunnel Range (7 Felder)",uWeaponRange:"U-Waffen Range (8 / 10 / 12 Felder)",pick:"Tunnel direkt auf Karte setzen",pickActive:"Kartenfeld anklicken – Tunnel wird hinzugefügt",stop:"Script beenden",fields:"Felder",u8:"8 Felder",u10:"10 Felder",u12:"12 Felder",coordinateCross:"Großes Koordinatenkreuz anzeigen",tunnelFill:"Tunnel Range transparent füllen",outpostLabels:"Vorposten-Labels anzeigen",offBasesStart:"OFF-Basen beim Start anzeigen",rangeShow:"Range – Einblenden",rangeHide:"Range – Ausblenden"},
-      en:{title:"Tunnel Spawn Range",analysisLoad:"Load",analysisRefresh:"Refresh OFF data",analysisAverage:"Avg. OFF (Top 5)",analysisNoBasesInRange:"No bases within 4 fields",analysisNoOffInRange:"No bases with a retrieved OFF level within 4 fields",analysisActiveInRange:"active / in range",analysisRequiredOff:"Activation from OFF",outpostTitle:"Outposts within the 7-field range",outpostName:"Outpost",outpostCoords:"Coordinates",outpostLevel:"Level",outpostEmpty:"No outposts in this tunnel range",analysisBaseList:"Bases within 4 fields",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = active · × = OFF too low · ? = OFF missing",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordinates",analysisBaseHeaderOff:"OFF level",analysisNoActivatingBases:"No activating bases",analysisGoToCoords:"Center map on these coordinates",analysisBases:"bases",analysisLoading:"Checking alliance bases in tunnel range …",analysisMembers:"Requesting alliance members …",analysisNotLoaded:"No OFF data yet – press ↻",analysisNoData:"No OFF data retrieved",analysisNoAlliance:"Alliance member data unavailable",analysisNoTunnel:"Tunnel level not found on map",analysisOffPending:"Loading OFF values …",analysisOffMissing:"OFF values unavailable",analysisPartial:"Data incomplete",analysisReady:"Analysis up to date",placeholder:"345:345",show:"Show",hide:"Hide",remove:"Remove",invalid:"Format: 345:345",duplicate:"Tunnel already added",tunnelRange:"Tunnel Range (7 fields)",uWeaponRange:"U-Weapon Range (8 / 10 / 12 fields)",pick:"Place tunnel directly on map",pickActive:"Click a map tile – tunnel will be added",stop:"Stop script",fields:"fields",u8:"8 fields",u10:"10 fields",u12:"12 fields",coordinateCross:"Show large coordinate crosshair",tunnelFill:"Fill Tunnel Range transparently",outpostLabels:"Show outpost labels on map",offBasesStart:"Show OFF bases on startup",analysisBaseShow:"Bases in activation area – Show",analysisBaseHide:"Bases in activation area – Hide",rangeShow:"Range – Show",rangeHide:"Range – Hide"},
-      es:{title:"Tunnel Spawn Range",analysisLoad:"Activación",analysisRefresh:"Actualizar datos OFF",analysisAverage:"OFF medio (Top 5)",analysisNoBasesInRange:"No hay bases en un radio de 4 campos",analysisNoOffInRange:"No hay bases con nivel OFF disponible en un radio de 4 campos",analysisActiveInRange:"activas / en alcance",analysisRequiredOff:"Activación desde OFF",outpostTitle:"Avanzadas dentro del alcance de 7 campos",outpostName:"Avanzada",outpostCoords:"Coordenadas",outpostLevel:"Nivel",outpostEmpty:"No hay avanzadas en este alcance",analysisBaseList:"Bases en un radio de 4 campos",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = activa · × = OFF demasiado baja · ? = OFF no disponible",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordenadas",analysisBaseHeaderOff:"Nivel OFF",analysisNoActivatingBases:"No hay bases activadoras",analysisGoToCoords:"Centrar el mapa en estas coordenadas",analysisBases:"bases",analysisLoading:"Comprobando bases de alianza en el alcance …",analysisMembers:"Consultando miembros de la alianza …",analysisNotLoaded:"Aún no hay datos OFF – pulsa ↻",analysisNoData:"No se pudieron obtener datos OFF",analysisNoAlliance:"Datos de miembros no disponibles",analysisNoTunnel:"No se encontró el nivel del túnel",analysisOffPending:"Cargando valores OFF …",analysisOffMissing:"Valores OFF no disponibles",analysisPartial:"Datos incompletos",analysisReady:"Análisis actualizado",placeholder:"345:345",show:"Mostrar",hide:"Ocultar",remove:"Eliminar",invalid:"Formato: 345:345",duplicate:"El túnel ya está añadido",tunnelRange:"Alcance del túnel (7 campos)",uWeaponRange:"Alcance de armas U (8 / 10 / 12 campos)",pick:"Colocar túnel directamente en el mapa",pickActive:"Haz clic en una casilla – se añadirá el túnel",stop:"Finalizar script",fields:"campos",u8:"8 campos",u10:"10 campos",u12:"12 campos",coordinateCross:"Mostrar cruz grande de coordenadas",tunnelFill:"Rellenar el alcance del túnel de forma transparente",outpostLabels:"Mostrar etiquetas de avanzadas en el mapa",offBasesStart:"Mostrar bases OFF al iniciar",analysisBaseShow:"Bases en el área de activación – Mostrar",analysisBaseHide:"Bases en el área de activación – Ocultar",rangeShow:"Alcance – Mostrar",rangeHide:"Alcance – Ocultar"},
-      fr:{title:"Tunnel Spawn Range",analysisLoad:"Activation",analysisRefresh:"Actualiser les données OFF",analysisAverage:"OFF moy. (Top 5)",analysisNoBasesInRange:"Aucune base dans un rayon de 4 cases",analysisNoOffInRange:"Aucune base avec niveau OFF disponible dans un rayon de 4 cases",analysisActiveInRange:"actives / dans la portée",analysisRequiredOff:"Activation à partir de OFF",outpostTitle:"Avant-postes dans la portée de 7 cases",outpostName:"Avant-poste",outpostCoords:"Coordonnées",outpostLevel:"Niveau",outpostEmpty:"Aucun avant-poste dans cette portée",analysisBaseList:"Bases dans un rayon de 4 cases",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = active · × = OFF trop faible · ? = OFF manquante",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordonnées",analysisBaseHeaderOff:"Niveau OFF",analysisNoActivatingBases:"Aucune base activante",analysisGoToCoords:"Centrer la carte sur ces coordonnées",analysisBases:"bases",analysisLoading:"Vérification des bases dans la portée du tunnel …",analysisMembers:"Interrogation des membres de l’alliance …",analysisNotLoaded:"Aucune donnée OFF – appuyez sur ↻",analysisNoData:"Aucune donnée OFF récupérée",analysisNoAlliance:"Données des membres indisponibles",analysisNoTunnel:"Niveau du tunnel introuvable",analysisOffPending:"Chargement des valeurs OFF …",analysisOffMissing:"Valeurs OFF indisponibles",analysisPartial:"Données incomplètes",analysisReady:"Analyse à jour",placeholder:"345:345",show:"Afficher",hide:"Masquer",remove:"Supprimer",invalid:"Format : 345:345",duplicate:"Tunnel déjà ajouté",tunnelRange:"Portée du tunnel (7 cases)",uWeaponRange:"Portée des armes U (8 / 10 / 12 cases)",pick:"Placer le tunnel directement sur la carte",pickActive:"Cliquez sur une case – le tunnel sera ajouté",stop:"Arrêter le script",fields:"cases",u8:"8 cases",u10:"10 cases",u12:"12 cases",coordinateCross:"Afficher le grand réticule de coordonnées",tunnelFill:"Remplir la portée du tunnel en transparence",outpostLabels:"Afficher les étiquettes des avant-postes sur la carte",offBasesStart:"Afficher les bases OFF au démarrage",analysisBaseShow:"Bases dans la zone d’activation – Afficher",analysisBaseHide:"Bases dans la zone d’activation – Masquer",rangeShow:"Portée – Afficher",rangeHide:"Portée – Masquer"}
+      de:{title:"Tunnel Spawn & Range Skript",analysisLoad:"Auslastung",analysisRefresh:"OFF-Daten aktualisieren",analysisAverage:"Ø OFF (Top 5)",analysisNoBasesInRange:"Keine Basen im 4-Felder-Bereich",analysisNoOffInRange:"Keine Basen mit ermittelter OFF im 4-Felder-Bereich",analysisActiveInRange:"aktiv / im Bereich",analysisRequiredOff:"Aktivierung ab OFF",outpostTitle:"Vorposten in der 7-Felder-Range",outpostName:"Vorposten",outpostCoords:"Koordinaten",outpostLevel:"Stufe",outpostEmpty:"Keine Vorposten in dieser Tunnelrange",analysisBaseList:"Basen im 4-Felder-Bereich",analysisBaseShow:"Basen im Aktivierungsbereich – Einblenden",analysisBaseHide:"Basen im Aktivierungsbereich – Ausblenden",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = aktiviert · × = OFF zu niedrig · ? = OFF fehlt",analysisBaseHeaderBase:"Basis",analysisBaseHeaderCoords:"Koordinaten",analysisBaseHeaderOff:"OFF-Höhe",analysisNoActivatingBases:"Keine aktivierenden Basen",analysisGoToCoords:"Kartenansicht auf diese Koordinaten zentrieren",analysisBases:"Basen",analysisLoading:"Allianzbasen im Einzugsgebiet werden geprüft …",analysisMembers:"Allianzmitglieder werden abgefragt …",analysisNotLoaded:"Noch keine OFF-Daten – ↻ drücken",analysisNoData:"Keine OFF-Daten ermittelt",analysisNoAlliance:"Keine Allianz-Mitgliederdaten verfügbar",analysisNoTunnel:"Tunnel-Level auf der Karte nicht gefunden",analysisOffPending:"OFF-Werte werden geladen …",analysisOffMissing:"OFF-Werte nicht verfügbar",analysisPartial:"Daten unvollständig",analysisReady:"Auswertung aktuell",placeholder:"345:345",show:"Einblenden",hide:"Ausblenden",remove:"Entfernen",invalid:"Format: 345:345",duplicate:"Tunnel bereits vorhanden",tunnelRange:"Tunnel Range (7 Felder)",uWeaponRange:"U-Waffen Range (8 / 10 / 12 Felder)",attackRange:"Angriffs Range (10 Felder)",pick:"Zentrierung direkt auf Karte setzen",pickActive:"Kartenfeld anklicken – Zentrierung wird gesetzt",stop:"Script beenden",fields:"Felder",u8:"8 Felder",u10:"10 Felder",u12:"12 Felder",coordinateCross:"Großes Koordinatenkreuz anzeigen",tunnelFill:"Tunnel-/Angriffs-Range transparent füllen",outpostLabels:"Vorposten-Labels anzeigen",offBasesStart:"OFF-Basen beim Start anzeigen",rangeShow:"Range – Einblenden",rangeHide:"Range – Ausblenden"},
+      en:{title:"Tunnel Spawn & Range Script",analysisLoad:"Load",analysisRefresh:"Refresh OFF data",analysisAverage:"Avg. OFF (Top 5)",analysisNoBasesInRange:"No bases within 4 fields",analysisNoOffInRange:"No bases with a retrieved OFF level within 4 fields",analysisActiveInRange:"active / in range",analysisRequiredOff:"Activation from OFF",outpostTitle:"Outposts within the 7-field range",outpostName:"Outpost",outpostCoords:"Coordinates",outpostLevel:"Level",outpostEmpty:"No outposts in this tunnel range",analysisBaseList:"Bases within 4 fields",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = active · × = OFF too low · ? = OFF missing",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordinates",analysisBaseHeaderOff:"OFF level",analysisNoActivatingBases:"No activating bases",analysisGoToCoords:"Center map on these coordinates",analysisBases:"bases",analysisLoading:"Checking alliance bases in tunnel range …",analysisMembers:"Requesting alliance members …",analysisNotLoaded:"No OFF data yet – press ↻",analysisNoData:"No OFF data retrieved",analysisNoAlliance:"Alliance member data unavailable",analysisNoTunnel:"Tunnel level not found on map",analysisOffPending:"Loading OFF values …",analysisOffMissing:"OFF values unavailable",analysisPartial:"Data incomplete",analysisReady:"Analysis up to date",placeholder:"345:345",show:"Show",hide:"Hide",remove:"Remove",invalid:"Format: 345:345",duplicate:"Tunnel already added",tunnelRange:"Tunnel Range (7 fields)",uWeaponRange:"U-Weapon Range (8 / 10 / 12 fields)",attackRange:"Attack Range (10 fields)",pick:"Set centering directly on map",pickActive:"Click a map tile – centering will be set",stop:"Stop script",fields:"fields",u8:"8 fields",u10:"10 fields",u12:"12 fields",coordinateCross:"Show large coordinate crosshair",tunnelFill:"Fill Tunnel/Attack Range transparently",outpostLabels:"Show outpost labels on map",offBasesStart:"Show OFF bases on startup",analysisBaseShow:"Bases in activation area – Show",analysisBaseHide:"Bases in activation area – Hide",rangeShow:"Range – Show",rangeHide:"Range – Hide"},
+      es:{title:"Script de rango y aparición de túneles",analysisLoad:"Activación",analysisRefresh:"Actualizar datos OFF",analysisAverage:"OFF medio (Top 5)",analysisNoBasesInRange:"No hay bases en un radio de 4 campos",analysisNoOffInRange:"No hay bases con nivel OFF disponible en un radio de 4 campos",analysisActiveInRange:"activas / en alcance",analysisRequiredOff:"Activación desde OFF",outpostTitle:"Avanzadas dentro del alcance de 7 campos",outpostName:"Avanzada",outpostCoords:"Coordenadas",outpostLevel:"Nivel",outpostEmpty:"No hay avanzadas en este alcance",analysisBaseList:"Bases en un radio de 4 campos",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = activa · × = OFF demasiado baja · ? = OFF no disponible",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordenadas",analysisBaseHeaderOff:"Nivel OFF",analysisNoActivatingBases:"No hay bases activadoras",analysisGoToCoords:"Centrar el mapa en estas coordenadas",analysisBases:"bases",analysisLoading:"Comprobando bases de alianza en el alcance …",analysisMembers:"Consultando miembros de la alianza …",analysisNotLoaded:"Aún no hay datos OFF – pulsa ↻",analysisNoData:"No se pudieron obtener datos OFF",analysisNoAlliance:"Datos de miembros no disponibles",analysisNoTunnel:"No se encontró el nivel del túnel",analysisOffPending:"Cargando valores OFF …",analysisOffMissing:"Valores OFF no disponibles",analysisPartial:"Datos incompletos",analysisReady:"Análisis actualizado",placeholder:"345:345",show:"Mostrar",hide:"Ocultar",remove:"Eliminar",invalid:"Formato: 345:345",duplicate:"El túnel ya está añadido",tunnelRange:"Alcance del túnel (7 campos)",uWeaponRange:"Alcance de armas U (8 / 10 / 12 campos)",attackRange:"Alcance de ataque (10 campos)",pick:"Establecer el centrado directamente en el mapa",pickActive:"Haz clic en una casilla – se establecerá el centrado",stop:"Finalizar script",fields:"campos",u8:"8 campos",u10:"10 campos",u12:"12 campos",coordinateCross:"Mostrar cruz grande de coordenadas",tunnelFill:"Rellenar de forma transparente el alcance del túnel/ataque",outpostLabels:"Mostrar etiquetas de avanzadas en el mapa",offBasesStart:"Mostrar bases OFF al iniciar",analysisBaseShow:"Bases en el área de activación – Mostrar",analysisBaseHide:"Bases en el área de activación – Ocultar",rangeShow:"Alcance – Mostrar",rangeHide:"Alcance – Ocultar"},
+      fr:{title:"Script de portée et d’apparition des tunnels",analysisLoad:"Activation",analysisRefresh:"Actualiser les données OFF",analysisAverage:"OFF moy. (Top 5)",analysisNoBasesInRange:"Aucune base dans un rayon de 4 cases",analysisNoOffInRange:"Aucune base avec niveau OFF disponible dans un rayon de 4 cases",analysisActiveInRange:"actives / dans la portée",analysisRequiredOff:"Activation à partir de OFF",outpostTitle:"Avant-postes dans la portée de 7 cases",outpostName:"Avant-poste",outpostCoords:"Coordonnées",outpostLevel:"Niveau",outpostEmpty:"Aucun avant-poste dans cette portée",analysisBaseList:"Bases dans un rayon de 4 cases",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = active · × = OFF trop faible · ? = OFF manquante",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordonnées",analysisBaseHeaderOff:"Niveau OFF",analysisNoActivatingBases:"Aucune base activante",analysisGoToCoords:"Centrer la carte sur ces coordonnées",analysisBases:"bases",analysisLoading:"Vérification des bases dans la portée du tunnel …",analysisMembers:"Interrogation des membres de l’alliance …",analysisNotLoaded:"Aucune donnée OFF – appuyez sur ↻",analysisNoData:"Aucune donnée OFF récupérée",analysisNoAlliance:"Données des membres indisponibles",analysisNoTunnel:"Niveau du tunnel introuvable",analysisOffPending:"Chargement des valeurs OFF …",analysisOffMissing:"Valeurs OFF indisponibles",analysisPartial:"Données incomplètes",analysisReady:"Analyse à jour",placeholder:"345:345",show:"Afficher",hide:"Masquer",remove:"Supprimer",invalid:"Format : 345:345",duplicate:"Tunnel déjà ajouté",tunnelRange:"Portée du tunnel (7 cases)",uWeaponRange:"Portée des armes U (8 / 10 / 12 cases)",attackRange:"Portée d’attaque (10 cases)",pick:"Définir le centrage directement sur la carte",pickActive:"Cliquez sur une case – le centrage sera défini",stop:"Arrêter le script",fields:"cases",u8:"8 cases",u10:"10 cases",u12:"12 cases",coordinateCross:"Afficher le grand réticule de coordonnées",tunnelFill:"Remplir en transparence la portée du tunnel/de l’attaque",outpostLabels:"Afficher les étiquettes des avant-postes sur la carte",offBasesStart:"Afficher les bases OFF au démarrage",analysisBaseShow:"Bases dans la zone d’activation – Afficher",analysisBaseHide:"Bases dans la zone d’activation – Masquer",rangeShow:"Portée – Afficher",rangeHide:"Portée – Masquer"}
     };
 
     function detectLanguage() {
@@ -78,8 +78,28 @@
     function loadSavedCheckboxSettings() {
       try {
         const saved=JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "{}");
+
+        // Migration älterer Einstellungen: Bis 0.2.53 waren Tunnel- und
+        // U-Waffen-Range ein gemeinsamer Umschaltmodus. Ab 0.2.54 werden
+        // alle drei Anzeigen getrennt gespeichert. Die Tunnel-Range hat
+        // dabei immer Vorrang und schließt beide anderen Anzeigen aus.
+        let showTunnelRange = typeof saved.showTunnelRange === "boolean"
+          ? saved.showTunnelRange
+          : saved.rangeMode !== "uweapon";
+        let showUWeaponRange = typeof saved.showUWeaponRange === "boolean"
+          ? saved.showUWeaponRange
+          : saved.rangeMode === "uweapon";
+        let showAttackRange = saved.showAttackRange === true;
+
+        if (showTunnelRange) {
+          showUWeaponRange = false;
+          showAttackRange = false;
+        }
+
         return {
-          rangeMode:saved.rangeMode==="uweapon"?"uweapon":"tunnel",
+          showTunnelRange,
+          showUWeaponRange,
+          showAttackRange,
           showCoordinateCrosshair:typeof saved.showCoordinateCrosshair==="boolean"?saved.showCoordinateCrosshair:true,
           fillTunnelRange:typeof saved.fillTunnelRange==="boolean"?saved.fillTunnelRange:true,
           showOutpostLabels:typeof saved.showOutpostLabels==="boolean"?saved.showOutpostLabels:true,
@@ -87,13 +107,15 @@
         };
       } catch(error) {
         console.warn("[Tunnel Spawn Range] Gespeicherte Checkbox-Einstellungen konnten nicht gelesen werden:",error);
-        return {rangeMode:"tunnel",showCoordinateCrosshair:true,fillTunnelRange:true,showOutpostLabels:true,showOffBasesOnStart:true};
+        return {showTunnelRange:true,showUWeaponRange:false,showAttackRange:false,showCoordinateCrosshair:true,fillTunnelRange:true,showOutpostLabels:true,showOffBasesOnStart:true};
       }
     }
     function saveCheckboxSettings() {
       try {
         localStorage.setItem(SETTINGS_STORAGE_KEY,JSON.stringify({
-          rangeMode,
+          showTunnelRange,
+          showUWeaponRange,
+          showAttackRange,
           showCoordinateCrosshair,
           fillTunnelRange,
           showOutpostLabels,
@@ -107,7 +129,9 @@
 
     // Tunnelkoordinaten werden weiterhin nur für die aktuelle Spielsitzung gehalten.
     let tunnels = [];
-    let rangeMode = savedCheckboxSettings.rangeMode;
+    let showTunnelRange = savedCheckboxSettings.showTunnelRange;
+    let showUWeaponRange = savedCheckboxSettings.showUWeaponRange;
+    let showAttackRange = savedCheckboxSettings.showAttackRange;
     let showCoordinateCrosshair = savedCheckboxSettings.showCoordinateCrosshair;
     let fillTunnelRange = savedCheckboxSettings.fillTunnelRange;
     let showOutpostLabels = savedCheckboxSettings.showOutpostLabels;
@@ -168,6 +192,7 @@
       <div id="tsr-settings">
         <label class="tsr-choice"><input id="tsr-mode-tunnel" type="checkbox"><span id="tsr-label-tunnel"></span></label>
         <label class="tsr-choice"><input id="tsr-mode-uweapon" type="checkbox"><span id="tsr-label-uweapon"></span></label>
+        <label class="tsr-choice"><input id="tsr-attack-range" type="checkbox"><span id="tsr-label-attack-range"></span></label>
         <label class="tsr-choice"><input id="tsr-tunnel-fill" type="checkbox"><span id="tsr-label-tunnel-fill"></span></label>
         <label class="tsr-choice"><input id="tsr-outpost-labels" type="checkbox"><span id="tsr-label-outpost-labels"></span></label>
         <label class="tsr-choice"><input id="tsr-off-bases-start" type="checkbox"><span id="tsr-label-off-bases-start"></span></label>
@@ -192,30 +217,44 @@
       $("tsr-pick").classList.toggle("active",pickMode);
       $("tsr-label-tunnel").textContent=t.tunnelRange;
       $("tsr-label-uweapon").textContent=t.uWeaponRange;
+      $("tsr-label-attack-range").textContent=t.attackRange;
+      $("tsr-attack-range").checked=showAttackRange;
       $("tsr-label-coordinate-cross").textContent=t.coordinateCross;
       $("tsr-label-tunnel-fill").textContent=t.tunnelFill;
       $("tsr-label-outpost-labels").textContent=t.outpostLabels;
       $("tsr-label-off-bases-start").textContent=t.offBasesStart;
-      $("tsr-mode-tunnel").checked=rangeMode==="tunnel";
-      $("tsr-mode-uweapon").checked=rangeMode==="uweapon";
+      $("tsr-mode-tunnel").checked=showTunnelRange;
+      $("tsr-mode-uweapon").checked=showUWeaponRange;
+      $("tsr-attack-range").checked=showAttackRange;
       $("tsr-tunnel-fill").checked=fillTunnelRange;
-      $("tsr-tunnel-fill").disabled=rangeMode!=="tunnel";
-      $("tsr-tunnel-fill").style.opacity=rangeMode==="tunnel"?"1":"0.45";
+      const canFillVisibleRanges=showTunnelRange || showAttackRange;
+      $("tsr-tunnel-fill").disabled=!canFillVisibleRanges;
+      $("tsr-tunnel-fill").style.opacity=canFillVisibleRanges?"1":"0.45";
       $("tsr-coordinate-cross").checked=showCoordinateCrosshair;
       $("tsr-outpost-labels").checked=showOutpostLabels;
       $("tsr-off-bases-start").checked=showOffBasesOnStart;
-      $("tsr-range").textContent=rangeMode==="tunnel"?t.tunnelRange:t.uWeaponRange;
+      const activeRangeLabels=[];
+      if(showTunnelRange) activeRangeLabels.push(t.tunnelRange);
+      if(showUWeaponRange) activeRangeLabels.push(t.uWeaponRange);
+      if(showAttackRange) activeRangeLabels.push(t.attackRange);
+      $("tsr-range").textContent=activeRangeLabels.join(" + ") || "—";
       $("tsr-toggle").textContent=visible?t.rangeHide:t.rangeShow;
       $("tsr-stop").textContent=t.stop;
       $("tsr-refresh").title=t.analysisRefresh;
       $("tsr-refresh").disabled=allianceState.fetching;
 
       $("tsr-legend").replaceChildren();
-      const legendItems=rangeMode==="tunnel"
-        ? []
-        : [{label:t.u8,color:RANGE_COLORS.u8},
-           {label:t.u10,color:RANGE_COLORS.u10},
-           {label:t.u12,color:RANGE_COLORS.u12}];
+      const legendItems=[];
+      if(showUWeaponRange){
+        legendItems.push(
+          {label:t.u8,color:RANGE_COLORS.u8},
+          {label:t.u10,color:RANGE_COLORS.u10},
+          {label:t.u12,color:RANGE_COLORS.u12}
+        );
+      }
+      if(showAttackRange){
+        legendItems.push({label:t.attackRange,color:RANGE_COLORS.tunnel});
+      }
       for(const entry of legendItems){
         const row=document.createElement("div");row.className="tsr-legend-item";
         const swatch=document.createElement("span");swatch.className="tsr-swatch";swatch.style.background=entry.color;
@@ -1143,20 +1182,37 @@
     $("tsr-add").addEventListener("click",addTunnel);
     $("tsr-coord").addEventListener("keydown",e=>{if(e.key==="Enter")addTunnel();});
     $("tsr-mode-tunnel").addEventListener("change",e=>{
-      if(e.target.checked){
-        rangeMode="tunnel";
-        saveCheckboxSettings();
-        renderPanel();
-        draw();
-      } else if(rangeMode==="tunnel"){e.target.checked=true;}
+      showTunnelRange=!!e.target.checked;
+      if(showTunnelRange){
+        // Tunnel-Range darf nie gemeinsam mit U-Waffen- oder Angriffs-Range laufen.
+        showUWeaponRange=false;
+        showAttackRange=false;
+      }
+      saveCheckboxSettings();
+      renderPanel();
+      draw();
     });
     $("tsr-mode-uweapon").addEventListener("change",e=>{
-      if(e.target.checked){
-        rangeMode="uweapon";
-        saveCheckboxSettings();
-        renderPanel();
-        draw();
-      } else if(rangeMode==="uweapon"){e.target.checked=true;}
+      showUWeaponRange=!!e.target.checked;
+      if(showUWeaponRange){
+        // U-Waffen-Range schaltet nur die exklusive Tunnel-Range aus.
+        // Die Angriffs-Range bleibt unverändert und darf kombiniert werden.
+        showTunnelRange=false;
+      }
+      saveCheckboxSettings();
+      renderPanel();
+      draw();
+    });
+    $("tsr-attack-range").addEventListener("change",e=>{
+      showAttackRange=!!e.target.checked;
+      if(showAttackRange){
+        // Angriffs-Range schaltet nur die exklusive Tunnel-Range aus.
+        // Die U-Waffen-Range bleibt unverändert und darf kombiniert werden.
+        showTunnelRange=false;
+      }
+      saveCheckboxSettings();
+      renderPanel();
+      draw();
     });
     $("tsr-coordinate-cross").addEventListener("change",e=>{
       showCoordinateCrosshair=!!e.target.checked;
@@ -1444,15 +1500,30 @@
       const sx=x=>region.ScreenPosFromWorldPosX(x*fw),sy=y=>region.ScreenPosFromWorldPosY(y*fh);
       for(const tunnel of tunnels){
         if(tunnel.enabled===false) continue;
-        if(rangeMode==="tunnel"){
+
+        // Exklusive Tunnel-Range: wird nur gezeichnet, wenn sie allein aktiv ist.
+        if(showTunnelRange){
           if(fillTunnelRange){
             drawTunnelFill(tunnel,TUNNEL_RANGE,tunnel.color,sx,sy);
           }
           drawRange(tunnel,TUNNEL_RANGE,tunnel.color,region,sx,sy);
-        }else{
+        }
+
+        // U-Waffen-Range ist unabhängig von der Angriffs-Range schaltbar.
+        if(showUWeaponRange){
           for(const range of U_WEAPON_RANGES){
             drawRange(tunnel,range.radius,range.color,region,sx,sy);
           }
+        }
+
+        // Angriffs-Range ist separat schaltbar und darf mit der U-Waffen-Range
+        // kombiniert werden. Sie wird zuletzt gezeichnet und bleibt dadurch rot.
+        // Bei aktivierter Fülloption wird auch ihr Innenbereich transparent rot gefüllt.
+        if(showAttackRange){
+          if(fillTunnelRange){
+            drawTunnelFill(tunnel,10,RANGE_COLORS.tunnel,sx,sy);
+          }
+          drawRange(tunnel,10,RANGE_COLORS.tunnel,region,sx,sy);
         }
         if(showCoordinateCrosshair){
           drawCalibrationCrosshair(tunnel,sx,sy);
@@ -1496,7 +1567,7 @@
 
       clearOutpostMarkers();
       tunnels = [];
-      // rangeMode, showCoordinateCrosshair, fillTunnelRange und showOutpostLabels bleiben erhalten
+      // showTunnelRange, showUWeaponRange, showAttackRange, showCoordinateCrosshair, fillTunnelRange und showOutpostLabels bleiben erhalten
       // und werden zusätzlich dauerhaft über localStorage gespeichert.
       visible = true;
       $("tsr-coord").value = "";
@@ -1574,5 +1645,6 @@
     window[KEY]=api;
     registerInGameScriptsMenu();
 })();
+
 
 
