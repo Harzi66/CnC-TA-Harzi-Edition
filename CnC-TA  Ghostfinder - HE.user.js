@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghostfinder - HE
 // @namespace    https://github.com/Harzi66/CnC-TA-Harzi-Edition
-// @version      2.0.19
+// @version      2.0.20
 // @description  Weiterentwicklung des CnCTA Base Finder mit eigenem Geisterbasen-Renderer.
 // @author       Harzi
 // @contributor  bloofi
@@ -13,9 +13,10 @@
 // ==/UserScript==
 
 
-// Änderungen in 2.0.19
+// Änderungen in 2.0.20
 // - Off Basen der eigenen Allianz haben so weit verfügbar Off - Höhenanzeige
 // - Fehlerbehebung Anzeige Ghostbasen
+
 
 /*
  * Ghostfinder - HE
@@ -2963,18 +2964,8 @@
                             element.style.boxShadow =
                                 'none';
 
-                            const mainCircle = document.createElement('div');
-                            mainCircle.style.position = 'absolute';
-                            mainCircle.style.inset = '0';
-                            mainCircle.style.boxSizing = 'border-box';
-                            mainCircle.style.borderRadius = '50%';
-                            mainCircle.style.backgroundColor = mainColor;
-                            mainCircle.style.opacity = '0.75';
-                            mainCircle.style.border = '4px solid #ffffff';
-                            mainCircle.style.boxShadow = '0 0 6px rgba(0,0,0,0.9)';
-                            mainCircle.style.zIndex = '0';
-                            mainCircle.style.pointerEvents = 'none';
-                            element.appendChild(mainCircle);
+                            // Ghostmarker verwenden ausschließlich ghostColor.
+                            // Der Main-Basiskreis gehört nicht in diesen Renderer.
 
                             /* ==================================================
                              * BESCHRIFTUNG
