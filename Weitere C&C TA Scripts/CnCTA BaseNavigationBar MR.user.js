@@ -4,8 +4,8 @@
 // @description On the Base Navigation Bar it shows the base move recovery (red) or time since the last move cooldown ended (green); right-click navbar to toggle the green values.
 // @author      bloofi (https://github.com/bloofi)
 // @contributor ffi82
-// @updateURL   https://github.com/ffi82/CnC-TA/raw/refs/heads/master/CnCTA-BaseNavBar-MR.meta.js
-// @downloadURL https://github.com/ffi82/CnC-TA/raw/refs/heads/master/CnCTA-BaseNavBar-MR.user.js
+// @updateURL   https://raw.githubusercontent.com/Harzi66/CnC-TA-Harzi-Edition/main/Weitere%20C%26C%20TA%20Scripts/CnCTA%20BaseNavigationBar%20MR.user.js
+// @downloadURL https://raw.githubusercontent.com/Harzi66/CnC-TA-Harzi-Edition/main/Weitere%20C%26C%20TA%20Scripts/CnCTA%20BaseNavigationBar%20MR.user.js
 // @match       https://*.alliances.commandandconquer.com/*/index.aspx*
 // @grant       none
 // ==/UserScript==
