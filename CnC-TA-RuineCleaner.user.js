@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CnC-TA-RuineCleaner
 // @namespace    https://github.com/Harzi66
-// @version      0.3.6
+// @version      0.3.10
 // @author       Harzi66
 // @description  Find, remove and restore ruins using an independent session history.
 // @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA-RuineCleaner/main/CnC-TA-RuineCleaner.user.js
@@ -17,10 +17,10 @@
 
   const LANG_KEY = 'cncta-ruinecleaner-language';
   const LANGS = {
-    de: {close:'Schließen',center:'Mittelpunkt:',none:'nicht gewählt',pick:'Ruine auf Karte wählen',pickNow:'Jetzt Ruine auf Karte anklicken …',radius:'Suchradius:',fields:'Felder',ready:'Bereit. Suche startet automatisch bei Mittelpunkt- oder Radiusänderung.',noSearch:'Noch keine Suche durchgeführt.',searching:'Suche läuft …',noRuins:'Keine Ruinen im Suchradius gefunden.',found:(n,r)=>`${n} Ruine(n) im Radius ${r} gefunden.`,remove:'Ruinen entfernen',restore:n=>`Ruinen wiederherstellen (${n})`,invalidRuin:'Bitte eine echte Ruine auf der Karte auswählen.',regionMissing:'Kartenregion ist nicht verfügbar.',gridMissing:'Kartengitter oder Ruinen-Objekttyp nicht verfügbar.',noCenter:'Bitte zuerst eine Ruine als Mittelpunkt auswählen.',scanError:'Kartendaten konnten nicht gelesen werden.',removed:n=>`${n} Ruine(n) entfernt.`,partial:n=>`${n} Ruine(n) entfernt. Einige Ruinen konnten nicht entfernt werden.`,restoring:n=>`${n} Ruine(n) wiederhergestellt.`,restorePartial:n=>`${n} Ruine(n) wiederhergestellt. Die Wiederherstellung ist nicht vollständig.`,removeProgress:(i,n,d,f)=>`Entfernung läuft: ${i}/${n}\nErfolgreich: ${d} · Fehler: ${f}`,ended:'Entfernung beendet.',safe:e=>`Sicherer Zugriff nicht möglich: ${e}`,restoreError:e=>`Wiederherstellung nicht möglich: ${e}`,mapCoords:'Kartenkoordinaten konnten nicht ermittelt werden.',selected:'Die ausgewählte Ruine konnte nicht gelesen werden.'},
-    en: {close:'Close',center:'Center:',none:'not selected',pick:'Select ruin on map',pickNow:'Click a ruin on the map …',radius:'Search radius:',fields:'Fields',ready:'Ready. Search starts automatically when center or radius changes.',noSearch:'No search performed yet.',searching:'Searching …',noRuins:'No ruins found within the search radius.',found:(n,r)=>`${n} ruin(s) found within radius ${r}.`,remove:'Remove ruins',restore:n=>`Restore ruins (${n})`,invalidRuin:'Please select an actual ruin on the map.',regionMissing:'Map region is unavailable.',gridMissing:'Map grid or ruin object type is unavailable.',noCenter:'Please select a ruin as the center first.',scanError:'Could not read map data.',removed:n=>`${n} ruin(s) removed.`,partial:n=>`${n} ruin(s) removed. Some ruins could not be removed.`,restoring:n=>`${n} ruin(s) restored.`,restorePartial:n=>`${n} ruin(s) restored. Restoration is incomplete.`,removeProgress:(i,n,d,f)=>`Removing: ${i}/${n}\nSuccessful: ${d} · Failed: ${f}`,ended:'Removal finished.',safe:e=>`Safe access unavailable: ${e}`,restoreError:e=>`Restoration unavailable: ${e}`,mapCoords:'Could not determine map coordinates.',selected:'Could not read the selected ruin.'},
-    es: {close:'Cerrar',center:'Centro:',none:'no seleccionado',pick:'Elegir ruina en el mapa',pickNow:'Haz clic en una ruina del mapa …',radius:'Radio de búsqueda:',fields:'Campos',ready:'Listo. La búsqueda comienza automáticamente al cambiar el centro o el radio.',noSearch:'Todavía no se ha realizado ninguna búsqueda.',searching:'Buscando …',noRuins:'No se encontraron ruinas dentro del radio.',found:(n,r)=>`${n} ruina(s) encontradas en un radio de ${r}.`,remove:'Eliminar ruinas',restore:n=>`Restaurar ruinas (${n})`,invalidRuin:'Selecciona una ruina real en el mapa.',regionMissing:'La región del mapa no está disponible.',gridMissing:'No está disponible la cuadrícula o el tipo de ruina.',noCenter:'Primero selecciona una ruina como centro.',scanError:'No se pudieron leer los datos del mapa.',removed:n=>`${n} ruina(s) eliminadas.`,partial:n=>`${n} ruina(s) eliminadas. Algunas no se pudieron eliminar.`,restoring:n=>`${n} ruina(s) restauradas.`,restorePartial:n=>`${n} ruina(s) restauradas. La restauración está incompleta.`,removeProgress:(i,n,d,f)=>`Eliminando: ${i}/${n}\nCorrectas: ${d} · Fallidas: ${f}`,ended:'Eliminación finalizada.',safe:e=>`Acceso seguro no disponible: ${e}`,restoreError:e=>`No se puede restaurar: ${e}`,mapCoords:'No se pudieron determinar las coordenadas.',selected:'No se pudo leer la ruina seleccionada.'},
-    fr: {close:'Fermer',center:'Centre :',none:'non sélectionné',pick:'Choisir une ruine sur la carte',pickNow:'Cliquez sur une ruine sur la carte …',radius:'Rayon de recherche :',fields:'Cases',ready:'Prêt. La recherche démarre automatiquement si le centre ou le rayon change.',noSearch:'Aucune recherche effectuée.',searching:'Recherche …',noRuins:'Aucune ruine trouvée dans le rayon.',found:(n,r)=>`${n} ruine(s) trouvée(s) dans un rayon de ${r}.`,remove:'Supprimer les ruines',restore:n=>`Restaurer les ruines (${n})`,invalidRuin:'Veuillez sélectionner une vraie ruine sur la carte.',regionMissing:'La région de la carte est indisponible.',gridMissing:'Grille ou type de ruine indisponible.',noCenter:'Veuillez d’abord choisir une ruine comme centre.',scanError:'Impossible de lire les données de la carte.',removed:n=>`${n} ruine(s) supprimée(s).`,partial:n=>`${n} ruine(s) supprimée(s). Certaines n’ont pas pu être supprimées.`,restoring:n=>`${n} ruine(s) restaurée(s).`,restorePartial:n=>`${n} ruine(s) restaurée(s). Restauration incomplète.`,removeProgress:(i,n,d,f)=>`Suppression : ${i}/${n}\nRéussies : ${d} · Échecs : ${f}`,ended:'Suppression terminée.',safe:e=>`Accès sécurisé indisponible : ${e}`,restoreError:e=>`Restauration impossible : ${e}`,mapCoords:'Impossible de déterminer les coordonnées.',selected:'Impossible de lire la ruine sélectionnée.'}
+    de: {close:'Schließen',center:'Mittelpunkt:',none:'nicht gewählt',pick:'Ruine auf Karte wählen',pickNow:'Jetzt Ruine auf Karte anklicken …',radius:'Suchradius:',fields:'Felder',ready:'Bereit. Suche startet automatisch bei Mittelpunkt- oder Radiusänderung.',noSearch:'Noch keine Suche durchgeführt.',searching:'Suche läuft …',noRuins:'Keine Ruinen im Suchradius gefunden.',found:(n,r)=>`${n} Ruine(n) im Radius ${r} gefunden.`,remove:'Ruinen entfernen',restore:n=>`Ruinen wiederherstellen (${n})`,restoreTop:'Ruinen wiederherstellen',invalidRuin:'Bitte eine echte Ruine auf der Karte auswählen.',regionMissing:'Kartenregion ist nicht verfügbar.',gridMissing:'Kartengitter oder Ruinen-Objekttyp nicht verfügbar.',noCenter:'Bitte zuerst eine Ruine als Mittelpunkt auswählen.',scanError:'Kartendaten konnten nicht gelesen werden.',removed:n=>`${n} Ruine(n) entfernt.`,partial:n=>`${n} Ruine(n) entfernt. Einige Ruinen konnten nicht entfernt werden.`,restoring:n=>`${n} Ruine(n) wiederhergestellt.`,restorePartial:n=>`${n} Ruine(n) wiederhergestellt. Die Wiederherstellung ist nicht vollständig.`,removeProgress:(i,n,d,f)=>`Entfernung läuft: ${i}/${n}\nErfolgreich: ${d} · Fehler: ${f}`,ended:'Entfernung beendet.',safe:e=>`Sicherer Zugriff nicht möglich: ${e}`,restoreError:e=>`Wiederherstellung nicht möglich: ${e}`,mapCoords:'Kartenkoordinaten konnten nicht ermittelt werden.',selected:'Die ausgewählte Ruine konnte nicht gelesen werden.'},
+    en: {close:'Close',center:'Center:',none:'not selected',pick:'Select ruin on map',pickNow:'Click a ruin on the map …',radius:'Search radius:',fields:'Fields',ready:'Ready. Search starts automatically when center or radius changes.',noSearch:'No search performed yet.',searching:'Searching …',noRuins:'No ruins found within the search radius.',found:(n,r)=>`${n} ruin(s) found within radius ${r}.`,remove:'Remove ruins',restore:n=>`Restore ruins (${n})`,restoreTop:'Restore ruins',invalidRuin:'Please select an actual ruin on the map.',regionMissing:'Map region is unavailable.',gridMissing:'Map grid or ruin object type is unavailable.',noCenter:'Please select a ruin as the center first.',scanError:'Could not read map data.',removed:n=>`${n} ruin(s) removed.`,partial:n=>`${n} ruin(s) removed. Some ruins could not be removed.`,restoring:n=>`${n} ruin(s) restored.`,restorePartial:n=>`${n} ruin(s) restored. Restoration is incomplete.`,removeProgress:(i,n,d,f)=>`Removing: ${i}/${n}\nSuccessful: ${d} · Failed: ${f}`,ended:'Removal finished.',safe:e=>`Safe access unavailable: ${e}`,restoreError:e=>`Restoration unavailable: ${e}`,mapCoords:'Could not determine map coordinates.',selected:'Could not read the selected ruin.'},
+    es: {close:'Cerrar',center:'Centro:',none:'no seleccionado',pick:'Elegir ruina en el mapa',pickNow:'Haz clic en una ruina del mapa …',radius:'Radio de búsqueda:',fields:'Campos',ready:'Listo. La búsqueda comienza automáticamente al cambiar el centro o el radio.',noSearch:'Todavía no se ha realizado ninguna búsqueda.',searching:'Buscando …',noRuins:'No se encontraron ruinas dentro del radio.',found:(n,r)=>`${n} ruina(s) encontradas en un radio de ${r}.`,remove:'Eliminar ruinas',restore:n=>`Restaurar ruinas (${n})`,restoreTop:'Restaurar ruinas',invalidRuin:'Selecciona una ruina real en el mapa.',regionMissing:'La región del mapa no está disponible.',gridMissing:'No está disponible la cuadrícula o el tipo de ruina.',noCenter:'Primero selecciona una ruina como centro.',scanError:'No se pudieron leer los datos del mapa.',removed:n=>`${n} ruina(s) eliminadas.`,partial:n=>`${n} ruina(s) eliminadas. Algunas no se pudieron eliminar.`,restoring:n=>`${n} ruina(s) restauradas.`,restorePartial:n=>`${n} ruina(s) restauradas. La restauración está incompleta.`,removeProgress:(i,n,d,f)=>`Eliminando: ${i}/${n}\nCorrectas: ${d} · Fallidas: ${f}`,ended:'Eliminación finalizada.',safe:e=>`Acceso seguro no disponible: ${e}`,restoreError:e=>`No se puede restaurar: ${e}`,mapCoords:'No se pudieron determinar las coordenadas.',selected:'No se pudo leer la ruina seleccionada.'},
+    fr: {close:'Fermer',center:'Centre :',none:'non sélectionné',pick:'Choisir une ruine sur la carte',pickNow:'Cliquez sur une ruine sur la carte …',radius:'Rayon de recherche :',fields:'Cases',ready:'Prêt. La recherche démarre automatiquement si le centre ou le rayon change.',noSearch:'Aucune recherche effectuée.',searching:'Recherche …',noRuins:'Aucune ruine trouvée dans le rayon.',found:(n,r)=>`${n} ruine(s) trouvée(s) dans un rayon de ${r}.`,remove:'Supprimer les ruines',restore:n=>`Restaurer les ruines (${n})`,restoreTop:'Restaurer les ruines',invalidRuin:'Veuillez sélectionner une vraie ruine sur la carte.',regionMissing:'La région de la carte est indisponible.',gridMissing:'Grille ou type de ruine indisponible.',noCenter:'Veuillez d’abord choisir une ruine comme centre.',scanError:'Impossible de lire les données de la carte.',removed:n=>`${n} ruine(s) supprimée(s).`,partial:n=>`${n} ruine(s) supprimée(s). Certaines n’ont pas pu être supprimées.`,restoring:n=>`${n} ruine(s) restaurée(s).`,restorePartial:n=>`${n} ruine(s) restaurée(s). Restauration incomplète.`,removeProgress:(i,n,d,f)=>`Suppression : ${i}/${n}\nRéussies : ${d} · Échecs : ${f}`,ended:'Suppression terminée.',safe:e=>`Accès sécurisé indisponible : ${e}`,restoreError:e=>`Restauration impossible : ${e}`,mapCoords:'Impossible de déterminer les coordonnées.',selected:'Impossible de lire la ruine sélectionnée.'}
   };
   function detectGameLanguage(){
     try {
@@ -42,6 +42,9 @@
     #rc-panel .rc-row{display:flex;gap:8px;align-items:center;margin:8px 0}#rc-center-row{min-width:0}#rc-center-row strong{flex:1;min-width:0}#rc-language{width:64px;max-width:64px;padding:3px 2px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:4px;font:11px Arial,sans-serif}#rc-panel input[type=number]{width:70px;padding:5px;background:#0f172a;color:white;border:1px solid #64748b;border-radius:4px}
     #rc-status{margin:8px 0;padding:6px;background:#0f172a;border-radius:4px;min-height:32px;white-space:pre-wrap}#rc-results{max-height:160px;overflow:auto;background:#0f172a;border-radius:4px;padding:6px;font-family:monospace;font-size:12px}
     #rc-results div{padding:2px 0;border-bottom:1px solid #263445}#rc-actions{display:flex;flex-direction:column;gap:7px;margin-top:10px}#rc-actions button{width:100%;text-align:center}
+    #rc-toolbar-restore{position:fixed;z-index:100001;display:none;padding:6px 15px;background:linear-gradient(to bottom,#8e1c16 0%,#64100d 48%,#3b0908 100%);color:#fff4d6;border:1px solid #e6b84a;border-radius:3px;box-shadow:0 2px 8px #000b,inset 0 1px 0 #f5d58a88;font:12px Arial,sans-serif;font-weight:bold;letter-spacing:.15px;text-shadow:0 1px 2px #000;white-space:nowrap;cursor:pointer}
+    #rc-toolbar-restore:hover{background:linear-gradient(to bottom,#b52a20 0%,#811710 52%,#510b09 100%);border-color:#ffe08a;box-shadow:0 3px 10px #000c,inset 0 1px 0 #fff0b0aa}
+    #rc-toolbar-restore:active{background:linear-gradient(to bottom,#4b0908,#78120e)}
   `;
   const css = document.createElement('style'); css.textContent = STYLE; document.head.appendChild(css);
   const panel = document.createElement('div'); panel.id = 'rc-panel';
@@ -57,7 +60,7 @@
   const $ = id => panel.querySelector('#rc-' + id);
   function applyLanguage(){
     T=LANGS[lang]||LANGS.de;
-    $('title').textContent=`CnC-TA-RuineCleaner 0.3.6`;
+    $('title').textContent=`CnC-TA-RuineCleaner 0.3.10`;
     $('close').title=T.close; $('center-label').textContent=T.center; $('pick').textContent=picking?T.pickNow:T.pick;
     $('radius-label').textContent=T.radius; $('fields').textContent=T.fields;
     $('remove').textContent=T.remove; $('restore').textContent=T.restore(history.length);
@@ -82,11 +85,14 @@
   try { const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null'); if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) { panel.style.left = `${saved.left}px`; panel.style.top = `${saved.top}px`; panel.style.right = 'auto'; } } catch (_) {}
   let center = null, hits = [], picking = false, running = false;
   const history = [];
+  let toolbarRestoreButton = null;
+  let toolbarMenuBar = null;
   const setStatus = s => $('status').textContent = s;
   const getRegion = () => ClientLib?.Vis?.VisMain?.GetInstance?.()?.get_Region?.() ?? null;
   const getWorld = () => ClientLib?.Data?.MainData?.GetInstance?.()?.get_World?.() ?? null;
   const coordsKey = (x,y) => `${x}:${y}`;
   function updateControls(){
+    syncToolbarRestoreButton();
     $('center').textContent = center ? coordsKey(center.x,center.y) : T.none;
     $('remove').disabled = !hits.length || running;
     $('restore').disabled = !history.length || running;
@@ -183,6 +189,7 @@
     for(const hit of queue){try{const snap=adapter.remove(hit);history.push(snap);done++;}catch(e){failed++;console.error('[CnC-TA-RuineCleaner] Entfernen fehlgeschlagen:',hit,e);}
       setStatus(T.removeProgress(done+failed,queue.length,done,failed));updateControls();await new Promise(r=>setTimeout(r,120));}
     running=false;hits=[];$('results').textContent=T.ended;setStatus(failed ? T.partial(done) : T.removed(done));updateControls();
+    if(history.length>0){panel.style.display='none';stopPick();syncToolbarRestoreButton();}
   }
   function restoreRuins(){
     if(running||!history.length)return;
@@ -206,7 +213,7 @@
     head.addEventListener('pointermove',e=>{if(!drag)return;const left=Math.max(0,Math.min(window.innerWidth-panel.offsetWidth,drag.left+e.clientX-drag.x));const top=Math.max(0,Math.min(window.innerHeight-40,drag.top+e.clientY-drag.y));panel.style.left=`${left}px`;panel.style.top=`${top}px`;panel.style.right='auto';});
     const end=()=>{if(drag){try{const r=panel.getBoundingClientRect();localStorage.setItem(POS_KEY,JSON.stringify({left:r.left,top:r.top}));}catch(_){}}drag=null;};head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);
   }
-  $('close').addEventListener('click',()=>{panel.style.display='none';stopPick();});
+  $('close').addEventListener('click',()=>{panel.style.display='none';stopPick();syncToolbarRestoreButton();});
   $('pick').addEventListener('click',()=>{if(picking){stopPick();return;}picking=true;$('pick').textContent=T.pickNow;document.addEventListener('click',onMapClick,true);});
   let radiusScanTimer=null;
   function scheduleRadiusScan(){
@@ -225,10 +232,58 @@
   enableDrag();applyLanguage();
   function restorePanelPosition(){try{const r=panel.getBoundingClientRect();const left=Math.max(0,Math.min(window.innerWidth-panel.offsetWidth,r.left));const top=Math.max(0,Math.min(window.innerHeight-40,r.top));panel.style.left=`${left}px`;panel.style.top=`${top}px`;panel.style.right='auto';}catch(_){}}
   window.addEventListener('resize',()=>{if(panel.style.display!=='none')restorePanelPosition();});
-  const api={open(){panel.style.display='block';restorePanelPosition();setStatus(T.ready);updateControls();},openForRuin(obj){panel.style.display='block';restorePanelPosition();const x=Number(obj?.get_RawX?.()),y=Number(obj?.get_RawY?.());if(Number.isFinite(x)&&Number.isFinite(y))setCenter(x,y,obj);else setStatus(T.selected);updateControls();},close(){panel.style.display='none';stopPick();}};window[KEY]=api;
+  function positionToolbarRestoreButton(){
+    if(!toolbarRestoreButton||!toolbarMenuBar)return;
+    const bar=toolbarMenuBar.getBounds?.();
+    const element=toolbarMenuBar.getContentElement?.()?.getDomElement?.();
+    const rect=element?.getBoundingClientRect?.();
+    const leftEdge=rect?.left??bar?.left??0;
+    const rightEdge=rect?.right??((bar?.left??0)+(bar?.width??window.innerWidth));
+    const bottomEdge=rect?.bottom??((bar?.top??0)+(bar?.height??0));
+    const buttonWidth=toolbarRestoreButton.offsetWidth||140;
+    const left=Math.max(6,Math.min(window.innerWidth-buttonWidth-6,(leftEdge+rightEdge-buttonWidth)/2));
+    toolbarRestoreButton.style.left=`${left}px`;
+    toolbarRestoreButton.style.top=`${Math.max(0,bottomEdge+8)}px`;
+  }
+  function syncToolbarRestoreButton(){
+    if(!toolbarRestoreButton)return;
+    const shouldShow=history.length>0&&panel.style.display==='none';
+    toolbarRestoreButton.textContent=T.restoreTop;
+    toolbarRestoreButton.style.display=shouldShow?'block':'none';
+    if(shouldShow)positionToolbarRestoreButton();
+  }
+  const api={open(){panel.style.display='block';syncToolbarRestoreButton();restorePanelPosition();setStatus(T.ready);updateControls();},openForRuin(obj){panel.style.display='block';syncToolbarRestoreButton();restorePanelPosition();const x=Number(obj?.get_RawX?.()),y=Number(obj?.get_RawY?.());if(Number.isFinite(x)&&Number.isFinite(y))setCenter(x,y,obj);else setStatus(T.selected);updateControls();},close(){panel.style.display='none';stopPick();syncToolbarRestoreButton();}};window[KEY]=api;
   function registerScriptMenu(){try{const app=qx?.core?.Init?.getApplication?.();if(!app?.initDone||!app.getMenuBar?.()?.getScriptsButton){setTimeout(registerScriptMenu,1000);return;}
     const b=app.getMenuBar().getScriptsButton(),label='CnC-TA-RuineCleaner';if(b.getMenu()?.getChildren?.().some(i=>i.getLabel?.()===label))return;b.Add(label);const item=b.getMenu().getChildren().find(i=>i.getLabel?.()===label);if(item)item.addListener('execute',()=>api.open());
   }catch(e){console.error('[CnC-TA-RuineCleaner] Script-Menüeintrag:',e);setTimeout(registerScriptMenu,1500);}}
+
+
+  // Temporary restore shortcut below the game toolbar, aligned to the Scripts button.
+  // It uses the Cleaner warning-button appearance and never covers the toolbar itself.
+  function registerToolbarRestoreButton(){
+    try{
+      const app=qx?.core?.Init?.getApplication?.();
+      const menuBar=app?.getMenuBar?.();
+      const scriptsButton=menuBar?.getScriptsButton?.();
+      if(!menuBar||!scriptsButton){setTimeout(registerToolbarRestoreButton,1000);return;}
+      if(toolbarRestoreButton){toolbarMenuBar=menuBar;syncToolbarRestoreButton();return;}
+      toolbarMenuBar=menuBar;
+      toolbarRestoreButton=document.createElement('button');
+      toolbarRestoreButton.id='rc-toolbar-restore';
+      toolbarRestoreButton.type='button';
+      toolbarRestoreButton.textContent=T.restoreTop;
+      toolbarRestoreButton.addEventListener('click',()=>{
+        if(history.length)restoreRuins();
+        syncToolbarRestoreButton();
+      });
+      document.body.appendChild(toolbarRestoreButton);
+      window.addEventListener('resize',positionToolbarRestoreButton);
+      syncToolbarRestoreButton();
+    }catch(e){
+      console.warn('[CnC-TA-RuineCleaner] Restore-Button unter der Spielleiste:',e);
+      setTimeout(registerToolbarRestoreButton,1500);
+    }
+  }
 
   // Add a dedicated button to The Movement's existing region context menu.
   // Only the menu surface/selected RegionObject is reused; no Movement action,
@@ -264,5 +319,5 @@
       console.info('[CnC-TA-RuineCleaner] Kontextmenü-Integration bereit.');
     }catch(e){console.warn('[CnC-TA-RuineCleaner] Kontextmenü-Integration wartet:',e);setTimeout(registerRegionContextButton,1500);}
   }
-  registerScriptMenu();registerRegionContextButton();console.info('[CnC-TA-RuineCleaner] Version 0.3.6 geladen (automatische Suche, eigene Sitzungshistorie).');
+  registerScriptMenu();registerToolbarRestoreButton();registerRegionContextButton();console.info('[CnC-TA-RuineCleaner] Version 0.3.10 geladen (automatisches Schließen nach Entfernung, hervorgehobener Wiederherstellungsbutton).');
 })();
