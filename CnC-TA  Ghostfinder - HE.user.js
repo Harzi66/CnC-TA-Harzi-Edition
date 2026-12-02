@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Ghostfinder - HE
 // @namespace    https://github.com/Harzi66/CnC-TA-Harzi-Edition
-// @version      2.0.22
-// @description  Weiterentwicklung des CnCTA Base Finder mit eigenem Geisterbasen-Renderer.
+// @version      2.0.24
+// @description  Ghost- und Mainfinder ohne OFF-Höhenauswertung.
 // @author       Harzi
 // @contributor  bloofi
 // @contributor  ffi82
@@ -13,7 +13,7 @@
 // ==/UserScript==
 
 
-// @changelog   2.0.22: OFF-Start wartet auf eine stabile, vollständig initialisierte Weltkarten-Region.
+// @changelog   2.0.24: OFF-Höhenauswertung und OFF-Marker vollständig entfernt; Mainfinder bleibt erhalten.
 // Änderungen in 2.0.21
 // - OFF-Suche startet erst auf der Weltkarte
 // - Bei Rückkehr in die eigene Basis pausiert die Suche und setzt danach fort
@@ -292,12 +292,6 @@
                     bases: {},
                     allianceData: {},
 
-                    // Eigenständiger Ghostfinder-OFF-Cache (ohne Lister-Abhängigkeit)
-                    ownOffCache: {},
-                    ownOffUpdateRunning: false,
-                    ownOffUpdateStarted: false,
-                    ownOffUpdateQueue: [],
-                    ownOffUpdateWorldId: null,
 
 
                     //////////////////////////////////////////////////////////////////
@@ -350,8 +344,6 @@
                         ghostfinderMainInstance = this;
 
                         this.installGhostRendererHook();
-                        // Die OFF-Ermittlung startet unabhängig vom Öffnen des Ghostfinder-Fensters.
-                        this.startOwnAllianceOffUpdateAtStartup();
                         const scriptsButton =
                               qx.core.Init
                         .getApplication()
@@ -2234,7 +2226,6 @@
                             this.ghostMarkers.length
                         );
 
-                        this.refreshOwnAllianceOffMarkers();
                     },
 
                     //////////////////////////////////////////////////////////////////
@@ -2470,320 +2461,6 @@
                     //////////////////////////////////////////////////////////////////
                     // EINEN GHOST SETZEN
                     //////////////////////////////////////////////////////////////////
-
-                    // Ermittelt die OFF-Stärke der eigenen Allianz für alle aktuell
-                    // sichtbaren Ghost- und Main-Marker. Die Basis wird wie im
-                    // Tunnelscript vollständig über SetPlayAreaView geladen.
-                    // Lädt den eigenen, weltbezogenen OFF-Cache aus localStorage.
-                    loadOwnOffCache: function () {
-                        try {
-                            const worldId = Number(ClientLib.Data.MainData.GetInstance().get_Server().get_WorldId());
-                            const key = `Ghostfinder_HE_OFF_v1_${worldId}`;
-                            const parsed = JSON.parse(localStorage.getItem(key) || '{}');
-                            this.ownOffCache = parsed && typeof parsed === 'object' ? parsed : {};
-                            this.ownOffUpdateWorldId = worldId;
-                        } catch (error) {
-                            console.warn('[Ghostfinder OFF] Cache konnte nicht geladen werden:', error);
-                            this.ownOffCache = {};
-                        }
-                    },
-
-                    saveOwnOffCache: function () {
-                        try {
-                            const worldId = this.ownOffUpdateWorldId || Number(ClientLib.Data.MainData.GetInstance().get_Server().get_WorldId());
-                            localStorage.setItem(`Ghostfinder_HE_OFF_v1_${worldId}`, JSON.stringify(this.ownOffCache || {}));
-                            return true;
-                        } catch (error) {
-                            console.error('[Ghostfinder OFF] Cache konnte nicht gespeichert werden:', error);
-                            return false;
-                        }
-                    },
-
-                    // Übernimmt Cachewerte ausschließlich in bereits vorhandene Marker.
-                    // Der Cache wird bei jedem Aufruf aus dem aktuellen Weltbestand geladen,
-                    // damit auch Marker nach einem späteren OFF-Update sofort Werte erhalten.
-                    applyOwnOffCacheToMarker: function (marker) {
-                        if (!marker?.offElement || !marker?.base) return false;
-                        const id = String(Number(marker.base.i));
-                        const entry = this.ownOffCache?.[id];
-                        if (!entry) {
-                            marker.offElement.textContent = '';
-                            marker.offElement.style.display = 'none';
-                            return false;
-                        }
-                        if (entry.isGhost) marker.offElement.textContent = 'OFF –';
-                        else if (Number.isFinite(Number(entry.off)) && Number(entry.off) >= 0) marker.offElement.textContent = `OFF ${Number(entry.off).toFixed(2)}`;
-                        else marker.offElement.textContent = 'OFF ?';
-                        marker.offElement.style.display = 'block';
-                        return true;
-                    },
-
-                    refreshOwnAllianceOffMarkers: function () {
-                        this.loadOwnOffCache();
-                        const markers = [...(this.ghostMarkers || []), ...(this.mainMarkers || [])];
-                        let applied = 0;
-                        for (const marker of markers) {
-                            if (this.applyOwnOffCacheToMarker(marker)) applied++;
-                        }
-                        console.info('[Ghostfinder OFF] Marker synchronisiert:', applied, '/', markers.length,
-                            '| Cache-Einträge:', Object.keys(this.ownOffCache || {}).length);
-                    },
-
-                    // Startet die OFF-Ermittlung erst auf der Weltkarte.
-                    startOwnAllianceOffUpdateAtStartup: function () {
-                        const attempt = () => {
-                            try {
-                                const mainData = ClientLib?.Data?.MainData?.GetInstance?.();
-                                const worldId = Number(mainData?.get_Server?.()?.get_WorldId?.());
-                                const memberList = mainData?.get_Alliance?.()?.getMemberIds?.()?.l;
-                                const memberIds = memberList && typeof memberList[Symbol.iterator] === 'function'
-                                    ? [...new Set([...memberList].map(Number).filter(Number.isFinite))]
-                                    : [];
-                                if (!worldId || !memberIds.length) return setTimeout(attempt, 2000);
-                                this.ownOffUpdateWorldId = worldId;
-                                this.loadOwnOffCache();
-                                const sessionKey = `Ghostfinder_HE_OFF_SESSION_${worldId}`;
-                                if (sessionStorage.getItem(sessionKey) === 'done' || this.ownOffUpdateStarted) return;
-                                if (!this.isWorldMapReady()) return setTimeout(attempt, 1000);
-                                this.ownOffUpdateStarted = true;
-                                this.waitForWorldMap().then(() => {
-                                    if (sessionStorage.getItem(sessionKey) === 'done') return;
-                                    console.info('[Ghostfinder OFF] Weltkarte ist stabil bereit – automatische OFF-Suche startet.');
-                                    this.updateOwnAllianceOffData(memberIds, sessionKey);
-                                }).catch(error => {
-                                    this.ownOffUpdateStarted = false;
-                                    console.warn('[Ghostfinder OFF] Weltkartenprüfung fehlgeschlagen; Start wird wiederholt:', error);
-                                    setTimeout(attempt, 1500);
-                                });
-                            } catch (error) {
-                                console.warn('[Ghostfinder OFF] Startprüfung wird wiederholt:', error);
-                                setTimeout(attempt, 2000);
-                            }
-                        };
-                        setTimeout(attempt, 1500);
-                    },
-
-                    isWorldMapViewActive: function () {
-                        try {
-                            return ClientLib?.Vis?.VisMain?.GetInstance?.()?.get_Mode?.() === 2;
-                        } catch (error) { return false; }
-                    },
-
-                    isOwnBaseViewActive: function () {
-                        try {
-                            const visMode = ClientLib?.Vis?.VisMain?.GetInstance?.()?.get_Mode?.();
-                            if (visMode !== 1 && visMode !== 4) return false;
-                            const cities = ClientLib?.Data?.MainData?.GetInstance?.()?.get_Cities?.();
-                            const currentId = Number(cities?.get_CurrentCity?.()?.get_Id?.());
-                            const ownId = Number(cities?.get_CurrentOwnCity?.()?.get_Id?.());
-                            return currentId > 0 && ownId > 0 && currentId === ownId;
-                        } catch (error) { return false; }
-                    },
-
-                    // Prüft mehr als nur den Ansichtsmodus: Die Weltkarten-Region
-                    // und das sichtbare Karten-Canvas müssen vorhanden und stabil sein.
-                    isWorldMapReady: function () {
-                        try {
-                            if (!this.isWorldMapViewActive()) return false;
-                            const visMain = ClientLib?.Vis?.VisMain?.GetInstance?.();
-                            const region = visMain?.get_Region?.();
-                            if (!visMain || !region) return false;
-                            const canvas = document.querySelector('canvas');
-                            if (!canvas || !canvas.parentElement) return false;
-                            const rect = canvas.getBoundingClientRect();
-                            return canvas.width > 0 && canvas.height > 0 &&
-                                rect.width > 100 && rect.height > 100 &&
-                                getComputedStyle(canvas).display !== 'none' &&
-                                getComputedStyle(canvas).visibility !== 'hidden';
-                        } catch (error) { return false; }
-                    },
-
-                    waitForWorldMap: function () {
-                        return new Promise(resolve => {
-                            let stableSamples = 0;
-                            let lastRegion = null;
-                            const check = () => {
-                                if (this.isWorldMapReady()) {
-                                    const region = ClientLib?.Vis?.VisMain?.GetInstance?.()?.get_Region?.() || null;
-                                    if (region && region === lastRegion) stableSamples++;
-                                    else stableSamples = 0;
-                                    lastRegion = region;
-                                    // Vier aufeinanderfolgende stabile Prüfungen (ca. 2 Sekunden).
-                                    if (stableSamples >= 4) return resolve();
-                                } else {
-                                    stableSamples = 0;
-                                    lastRegion = null;
-                                }
-                                setTimeout(check, 500);
-                            };
-                            check();
-                        });
-                    },
-
-                    updateOwnAllianceOffData: async function (memberIds, sessionKey) {
-                        if (this.ownOffUpdateRunning) return;
-                        this.ownOffUpdateRunning = true;
-                        const log = '[Ghostfinder OFF]';
-                        const cityIds = new Set();
-                        let responses = 0;
-                        let failed = 0;
-                        const cache = { ...(this.ownOffCache || {}) };
-                        const finishPlayer = data => {
-                            try {
-                                if (data?.c && Array.isArray(data.c)) data.c.forEach(city => {
-                                    const id = Number(city?.i);
-                                    if (Number.isFinite(id) && id > 0) cityIds.add(id);
-                                });
-                                else failed++;
-                            } finally {
-                                responses++;
-                                if (responses === memberIds.length) {
-                                    if (failed) {
-                                        console.warn(log, `${failed} Spielerantworten fehlten; Aktualisierung bleibt offen.`);
-                                        this.ownOffUpdateRunning = false;
-                                        this.ownOffUpdateStarted = false;
-                                    } else {
-                                        this.loadOwnAllianceCitiesForOff([...cityIds], cache, sessionKey);
-                                    }
-                                }
-                            }
-                        };
-                        try {
-                            const manager = ClientLib.Net.CommunicationManager.GetInstance();
-                            for (const playerId of memberIds) {
-                                const ctx = { receive: (context, data) => finishPlayer(data) };
-                                manager.SendSimpleCommand('GetPublicPlayerInfo', { id: Number(playerId) },
-                                    webfrontend.phe.cnc.Util.createEventDelegate(ClientLib.Net.CommandResult, ctx, ctx.receive), null);
-                            }
-                            console.info(log, `Spielerabfrage für ${memberIds.length} Allianzmitglieder gestartet.`);
-                        } catch (error) {
-                            this.ownOffUpdateRunning = false;
-                            this.ownOffUpdateStarted = false;
-                            console.error(log, 'Spielerabfrage fehlgeschlagen:', error);
-                        }
-                    },
-
-                    loadOwnAllianceCitiesForOff: async function (cityIds, cache, sessionKey) {
-                        const log = '[Ghostfinder OFF]';
-                        const mainData = ClientLib.Data.MainData.GetInstance();
-                        const cities = mainData?.get_Cities?.();
-                        const setView = ClientLib?.API?.Util?.SetPlayAreaView;
-                        const loadMode = ClientLib?.Data?.PlayerAreaViewMode?.pavmNone;
-                        const originalCityId = Number(cities?.get_CurrentCity?.()?.get_Id?.() ??
-                            cities?.get_CurrentOwnCity?.()?.get_Id?.());
-                        const originalViewMode = window.qx?.core?.Init?.getApplication?.()?.getPlayArea?.()?.getViewMode?.() ?? null;
-                        const pollServer = () => {
-                            try {
-                                const manager = ClientLib?.Net?.CommunicationManager?.GetInstance?.();
-                                const proto = ClientLib?.Net?.CommunicationManager?.prototype;
-                                const key = proto && Object.keys(proto).find(k =>
-                                    typeof proto[k] === 'function' && proto[k].toString().includes('"Poll"'));
-                                if (key && manager) proto[key].call(manager);
-                            } catch (e) {}
-                        };
-                        const publicInfo = id => new Promise((resolve, reject) => {
-                            try {
-                                const ctx = { receive: (context, data) => data ? resolve(data) :
-                                    reject(new Error(`Keine öffentliche City-Info für ${id}`)) };
-                                ClientLib.Net.CommunicationManager.GetInstance().SendSimpleCommand(
-                                    'GetPublicCityInfoById', { id: Number(id) },
-                                    webfrontend.phe.cnc.Util.createEventDelegate(ClientLib.Net.CommandResult, ctx, ctx.receive), reject);
-                            } catch (e) { reject(e); }
-                        });
-                        const loadCity = id => new Promise((resolve, reject) => {
-                            let settled = false;
-                            const finish = (error, city) => {
-                                if (settled) return;
-                                settled = true;
-                                clearInterval(timer);
-                                error ? reject(error) : resolve(city);
-                            };
-                            const started = Date.now();
-                            const timer = setInterval(() => {
-                                try {
-                                    if (this.isOwnBaseViewActive()) {
-                                        const pause = new Error('Eigene Basis geöffnet');
-                                        pause.name = 'GhostfinderPause';
-                                        finish(pause);
-                                        return;
-                                    }
-                                    const city = cities.get_CurrentCity?.();
-                                    if (Number(city?.get_Id?.()) === Number(id) &&
-                                        typeof city.get_FoundStep === 'function' && city.get_FoundStep()) finish(null, city);
-                                    else if (Date.now() - started > 25000) finish(new Error(`Zeitüberschreitung beim Laden von Basis ${id}`));
-                                } catch (e) { finish(e); }
-                            }, 100);
-                            try {
-                                setView.call(ClientLib.API.Util, loadMode, Number(id), 0, 0);
-                                pollServer();
-                            } catch (e) { finish(e); }
-                        });
-
-                        try {
-                            if (!cityIds.length || !cities || typeof setView !== 'function' || loadMode == null)
-                                throw new Error('OFF-Ladefunktionen nicht verfügbar.');
-                            console.info(log, `OFF-Ermittlung für ${cityIds.length} Basen vorbereitet.`);
-                            for (let index = 0; index < cityIds.length; index++) {
-                                const id = cityIds[index];
-                                let done = false;
-                                while (!done) {
-                                    await this.waitForWorldMap();
-                                    try {
-                                        const info = await publicInfo(id);
-                                        if (info.g === true) {
-                                            cache[String(id)] = { off: null, isGhost: true, updatedAt: Date.now() };
-                                        } else {
-                                            await this.waitForWorldMap();
-                                            const city = await loadCity(id);
-                                            const ghost = Boolean(city.get_IsGhostMode?.());
-                                            const off = ghost ? null : Number(city.get_LvlOffense?.());
-                                            cache[String(id)] = {
-                                                off: Number.isFinite(off) && off >= 0 ? off : null,
-                                                isGhost: ghost, updatedAt: Date.now()
-                                            };
-                                            // Nach jeder Basis zurück zur ursprünglichen Weltkartenansicht.
-                                            // Eine inzwischen vom Spieler geöffnete eigene Basis bleibt unangetastet.
-                                            const currentId = Number(cities.get_CurrentCity?.()?.get_Id?.());
-                                            if (currentId === Number(id) && !this.isOwnBaseViewActive()) {
-                                                setView.call(ClientLib.API.Util,
-                                                    originalViewMode ?? ClientLib?.Data?.PlayerAreaViewMode?.pavmNone,
-                                                    originalCityId, 0, 0);
-                                                pollServer();
-                                            }
-                                        }
-                                        this.ownOffCache = { ...cache };
-                                        this.saveOwnOffCache();
-                                        done = true;
-                                        console.info(log, `OFF gespeichert: ${index + 1}/${cityIds.length} – Basis ${id}`);
-                                    } catch (error) {
-                                        if (error?.name !== 'GhostfinderPause') throw error;
-                                        console.info(log, `Eigene Basis geöffnet – pausiert bei Basis ${id}; Fortsetzung nach Rückkehr auf die Weltkarte.`);
-                                        await this.waitForWorldMap();
-                                    }
-                                }
-                            }
-                            sessionStorage.setItem(sessionKey, 'done');
-                            console.info(log, `OFF-Aktualisierung abgeschlossen: ${Object.keys(cache).length} Cache-Einträge.`);
-                            this.refreshOwnAllianceOffMarkers();
-                        } catch (error) {
-                            console.error(log, 'OFF-Aktualisierung nicht vollständig; Cache-Fortschritt bleibt erhalten:', error);
-                            this.ownOffUpdateStarted = false;
-                        } finally {
-                            // Nur wiederherstellen, wenn Ghostfinder selbst noch eine fremde Basis zeigt.
-                            try {
-                                const currentId = Number(cities?.get_CurrentCity?.()?.get_Id?.());
-                                if (originalCityId > 0 && currentId !== originalCityId && !this.isOwnBaseViewActive()) {
-                                    setView.call(ClientLib.API.Util,
-                                        originalViewMode ?? ClientLib?.Data?.PlayerAreaViewMode?.pavmNone,
-                                        originalCityId, 0, 0);
-                                    pollServer();
-                                }
-                            } catch (e) {
-                                console.warn(log, 'Ansicht konnte nicht wiederhergestellt werden:', e);
-                            }
-                            this.ownOffUpdateRunning = false;
-                        }
-                    },
 
                     addGhostMarker: function (base) {
 
@@ -3105,29 +2782,7 @@
                                 ownerElement
                             );
 
-                            const offElement = document.createElement('div');
-                            offElement.textContent = '';
-                            offElement.style.position = 'absolute';
-                            offElement.style.display = 'none';
-                            offElement.style.zIndex = '10001';
-                            offElement.style.pointerEvents = 'none';
-                            offElement.style.boxSizing = 'border-box';
-                            offElement.style.padding = '3px 7px';
-                            offElement.style.minWidth = '66px';
-                            offElement.style.border = '2px solid #ffe082';
-                            offElement.style.borderRadius = '5px';
-                            offElement.style.background = '#000000';
-                            offElement.style.backgroundColor = '#000000';
-                            offElement.style.color = '#ffe082';
-                            offElement.style.opacity = '1';
-                            offElement.style.filter = 'none';
-                            offElement.style.mixBlendMode = 'normal';
-                            offElement.style.isolation = 'isolate';
-                            offElement.style.font = 'bold 12px/15px Arial, sans-serif';
-                            offElement.style.textAlign = 'center';
-                            offElement.style.whiteSpace = 'nowrap';
-                            offElement.style.textShadow = '1px 1px 2px #000';
-                            offElement.style.boxShadow = '0 2px 5px rgba(0,0,0,0.85)';
+
 
                             /* ==================================================
                              * POSITIONIERUNG
@@ -3177,7 +2832,6 @@
 
                                           element.style.display =
                                               'none';
-                                          offElement.style.display = 'none';
 
                                           return;
                                       }
@@ -3207,13 +2861,6 @@
                                       element.style.left =
                                           (left - correction) + 'px';
 
-                                      // Das OFF-Schild wird exakt am Mittelpunkt der Main-Anzeige
-                                      // verankert. Seine Unterkante liegt direkt an der Oberkante
-                                      // des Basismarkers; damit folgt es derselben Zoomkorrektur.
-                                      offElement.style.left =
-                                          (left - correction + (element.offsetWidth / 2)) + 'px';
-                                      offElement.style.top =
-                                          (top - correction) + 'px';
 
                                       /* ==================================================
                                        * ZOOMABHÄNGIGE MARKERGRÖSSE
@@ -3258,9 +2905,6 @@
 
                                 element:
                                 element,
-
-                                offElement:
-                                offElement,
 
                                 position:
                                 positionMarker
@@ -3508,8 +3152,6 @@
                                 'border-box';
 
                             // Main-Basiskreis vollständig deckend darstellen.
-                            // Das OFF-Schild bleibt als eigenes, ebenfalls deckendes
-                            // Kindelement tiefschwarz.
                             element.style.backgroundColor = mainColor;
 
                             element.style.opacity =
@@ -3618,33 +3260,7 @@
                                 ownerElement
                             );
 
-                            const offElement = document.createElement('div');
-                            offElement.dataset.ghostfinderOffBadge = 'main';
-                            offElement.textContent = '';
-                            // Das Schild ist ein Kind des Main-Markers. Damit übernimmt es
-                            // exakt dessen Position und Zoom-Transformation; es gibt keine
-                            // zweite, unabhängig berechnete Kartenposition mehr.
-                            offElement.style.position = 'absolute';
-                            offElement.style.display = 'none';
-                            offElement.style.left = '50%';
-                            offElement.style.top = '0px';
-                            offElement.style.transform = 'translate(-50%, -100%)';
-                            offElement.style.zIndex = '10001';
-                            offElement.style.pointerEvents = 'none';
-                            offElement.style.boxSizing = 'border-box';
-                            offElement.style.padding = '3px 7px';
-                            offElement.style.minWidth = '66px';
-                            offElement.style.border = '2px solid #ffe082';
-                            offElement.style.borderRadius = '5px';
-                            offElement.style.background = '#000000';
-                            offElement.style.color = '#ffe082';
-                            offElement.style.font = 'bold 12px/15px Arial, sans-serif';
-                            offElement.style.textAlign = 'center';
-                            offElement.style.whiteSpace = 'nowrap';
-                            offElement.style.textShadow = '1px 1px 2px #000';
-                            offElement.style.boxShadow = '0 2px 5px rgba(0,0,0,0.85)';
-                            offElement.style.opacity = '1';
-                            element.appendChild(offElement);
+
 
                             /* ==================================================
                              * POSITIONIERUNG
@@ -3693,7 +3309,6 @@
 
                                           element.style.display =
                                               'none';
-                                          offElement.style.display = 'none';
 
                                           return;
                                       }
@@ -3740,8 +3355,6 @@
                                           'scale(' +
                                           zoomScale +
                                           ')';
-                                      // Das OFF-Schild ist Kind des Main-Markers und übernimmt
-                                      // dessen Zoom bereits automatisch. Keine zweite Skalierung.
                                   };
 
                             /* Erste Position */
@@ -3755,9 +3368,6 @@
                             canvas.parentElement.appendChild(
                                 element
                             );
-                            // offElement bleibt absichtlich innerhalb von element.
-                            // Ein separates appendChild würde es aus dem Main-Marker lösen
-                            // und die gemeinsame Positionierung/Zoomkopplung zerstören.
 
                             /* ==================================================
                              * MAIN-MARKER SPEICHERN
@@ -3771,19 +3381,9 @@
                                 element:
                                 element,
 
-                                offElement:
-                                offElement,
-
                                 position:
                                 positionMarker
                             });
-
-                            // OFF-Schild bereits beim ersten Main-Aufruf synchron befüllen.
-                            // So ist kein zweiter Klick auf 'Main Anzeigen' erforderlich.
-                            if (!this.ownOffCache || !Object.keys(this.ownOffCache).length) {
-                                this.loadOwnOffCache();
-                            }
-                            this.applyOwnOffCacheToMarker(this.mainMarkers[this.mainMarkers.length - 1]);
 
                             /* ==================================================
                              * GEMEINSAMER MAIN-POSITIONS-TIMER
@@ -3850,9 +3450,6 @@
 
                     onButtonShowMain: function () {
 
-                        // Cache vor dem Erzeugen der Marker laden, damit der erste Aufruf
-                        // denselben Datenstand wie jeder weitere Aufruf verwendet.
-                        this.loadOwnOffCache();
                         const bases =
                               this.getSelectedMainBases();
 
@@ -3886,7 +3483,6 @@
                             this.mainMarkers
                         );
 
-                        this.refreshOwnAllianceOffMarkers();
                     },
 
                     //////////////////////////////////////////////////////////////////
@@ -3942,14 +3538,6 @@
 
                                 try {
 
-                                    // Das OFF-Schild liegt als separates DOM-Element neben dem
-                                    // Basismarker. Beide müssen gemeinsam entfernt werden,
-                                    // sonst bleiben beim nächsten Main-Aufruf verwaiste Duplikate.
-                                    if (marker.offElement) {
-                                        marker.offElement.style.display = 'none';
-                                        marker.offElement.remove();
-                                    }
-
                                     if (
                                         marker.element.parentElement
                                     ) {
@@ -3997,14 +3585,6 @@
                                 }
                             }
                         );
-
-                        // Zusätzliche Bereinigung: Falls ein früherer Lauf bereits ein
-                        // OFF-Schild ohne gültigen Marker-Listeneintrag hinterlassen hat.
-                        try {
-                            document.querySelectorAll('[data-ghostfinder-off-badge="main"]').forEach(el => el.remove());
-                        } catch (cleanupError) {
-                            console.warn('[Ghostfinder MAIN CLEAR] Verwaiste OFF-Schilder konnten nicht vollständig bereinigt werden:', cleanupError);
-                        }
 
                         /* ==================================================
                          * POSITIONIERUNGS-TIMER STOPPEN
@@ -4096,7 +3676,6 @@
                                 try {
 
                                     marker.element.remove();
-                                    marker.offElement?.remove();
 
                                     removed++;
 
@@ -4736,4 +4315,3 @@
     GhostfinderScript();
 
 })();
-
