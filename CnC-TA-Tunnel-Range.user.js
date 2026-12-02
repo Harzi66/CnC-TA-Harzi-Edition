@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CnC-TA Tunnel Range
 // @namespace    https://github.com/Harzi66
-// @version      0.2.55
+// @version      0.2.73
 // @description  Displays tunnel ranges and evaluates nearby alliance tunnel activation from directly queried OFF data.
 // @author       Harzi66
 // @copyright    Copyright (c) 2026 Harzi66
@@ -16,7 +16,7 @@
 
 (() => {
     "use strict";
-    // Version 0.2.55: Editorial UI text updates; range selection and drawing behavior unchanged.
+    // Version 0.2.69: Refresh analysis controls and base-list visibility immediately after switching views.
     const KEY = "cncta-tunnel-spawn-range";
     const POSITION_KEY = "cncta-tunnel-spawn-range-position";
     const MODULE_ID = "tunnel-spawn-range";
@@ -50,10 +50,10 @@
     }
     const LANGS = ["de", "en", "es", "fr"];
     const TXT = {
-      de:{title:"Tunnel Spawn & Range Skript",analysisLoad:"Auslastung",analysisRefresh:"OFF-Daten aktualisieren",analysisAverage:"Ø OFF (Top 5)",analysisNoBasesInRange:"Keine Basen im 4-Felder-Bereich",analysisNoOffInRange:"Keine Basen mit ermittelter OFF im 4-Felder-Bereich",analysisActiveInRange:"aktiv / im Bereich",analysisRequiredOff:"Aktivierung ab OFF",outpostTitle:"Vorposten in der 7-Felder-Range",outpostName:"Vorposten",outpostCoords:"Koordinaten",outpostLevel:"Stufe",outpostEmpty:"Keine Vorposten in dieser Tunnelrange",analysisBaseList:"Basen im 4-Felder-Bereich",analysisBaseShow:"Basen im Aktivierungsbereich – Einblenden",analysisBaseHide:"Basen im Aktivierungsbereich – Ausblenden",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = aktiviert · × = OFF zu niedrig · ? = OFF fehlt",analysisBaseHeaderBase:"Basis",analysisBaseHeaderCoords:"Koordinaten",analysisBaseHeaderOff:"OFF-Höhe",analysisNoActivatingBases:"Keine aktivierenden Basen",analysisGoToCoords:"Kartenansicht auf diese Koordinaten zentrieren",analysisBases:"Basen",analysisLoading:"Allianzbasen im Einzugsgebiet werden geprüft …",analysisMembers:"Allianzmitglieder werden abgefragt …",analysisNotLoaded:"Noch keine OFF-Daten – ↻ drücken",analysisNoData:"Keine OFF-Daten ermittelt",analysisNoAlliance:"Keine Allianz-Mitgliederdaten verfügbar",analysisNoTunnel:"Tunnel-Level auf der Karte nicht gefunden",analysisOffPending:"OFF-Werte werden geladen …",analysisOffMissing:"OFF-Werte nicht verfügbar",analysisPartial:"Daten unvollständig",analysisReady:"Auswertung aktuell",placeholder:"345:345",show:"Einblenden",hide:"Ausblenden",remove:"Entfernen",invalid:"Format: 345:345",duplicate:"Tunnel bereits vorhanden",tunnelRange:"Tunnel Range (7 Felder)",uWeaponRange:"U-Waffen Range (8 / 10 / 12 Felder)",attackRange:"Angriffs Range (10 Felder)",pick:"Zentrierung direkt auf Karte setzen",pickActive:"Kartenfeld anklicken – Zentrierung wird gesetzt",stop:"Script beenden",fields:"Felder",u8:"8 Felder",u10:"10 Felder",u12:"12 Felder",coordinateCross:"Großes Koordinatenkreuz anzeigen",tunnelFill:"Tunnel-/Angriffs-Range transparent füllen",outpostLabels:"Vorposten-Labels anzeigen",offBasesStart:"OFF-Basen beim Start anzeigen",rangeShow:"Range – Einblenden",rangeHide:"Range – Ausblenden"},
-      en:{title:"Tunnel Spawn & Range Script",analysisLoad:"Load",analysisRefresh:"Refresh OFF data",analysisAverage:"Avg. OFF (Top 5)",analysisNoBasesInRange:"No bases within 4 fields",analysisNoOffInRange:"No bases with a retrieved OFF level within 4 fields",analysisActiveInRange:"active / in range",analysisRequiredOff:"Activation from OFF",outpostTitle:"Outposts within the 7-field range",outpostName:"Outpost",outpostCoords:"Coordinates",outpostLevel:"Level",outpostEmpty:"No outposts in this tunnel range",analysisBaseList:"Bases within 4 fields",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = active · × = OFF too low · ? = OFF missing",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordinates",analysisBaseHeaderOff:"OFF level",analysisNoActivatingBases:"No activating bases",analysisGoToCoords:"Center map on these coordinates",analysisBases:"bases",analysisLoading:"Checking alliance bases in tunnel range …",analysisMembers:"Requesting alliance members …",analysisNotLoaded:"No OFF data yet – press ↻",analysisNoData:"No OFF data retrieved",analysisNoAlliance:"Alliance member data unavailable",analysisNoTunnel:"Tunnel level not found on map",analysisOffPending:"Loading OFF values …",analysisOffMissing:"OFF values unavailable",analysisPartial:"Data incomplete",analysisReady:"Analysis up to date",placeholder:"345:345",show:"Show",hide:"Hide",remove:"Remove",invalid:"Format: 345:345",duplicate:"Tunnel already added",tunnelRange:"Tunnel Range (7 fields)",uWeaponRange:"U-Weapon Range (8 / 10 / 12 fields)",attackRange:"Attack Range (10 fields)",pick:"Set centering directly on map",pickActive:"Click a map tile – centering will be set",stop:"Stop script",fields:"fields",u8:"8 fields",u10:"10 fields",u12:"12 fields",coordinateCross:"Show large coordinate crosshair",tunnelFill:"Fill Tunnel/Attack Range transparently",outpostLabels:"Show outpost labels on map",offBasesStart:"Show OFF bases on startup",analysisBaseShow:"Bases in activation area – Show",analysisBaseHide:"Bases in activation area – Hide",rangeShow:"Range – Show",rangeHide:"Range – Hide"},
-      es:{title:"Script de rango y aparición de túneles",analysisLoad:"Activación",analysisRefresh:"Actualizar datos OFF",analysisAverage:"OFF medio (Top 5)",analysisNoBasesInRange:"No hay bases en un radio de 4 campos",analysisNoOffInRange:"No hay bases con nivel OFF disponible en un radio de 4 campos",analysisActiveInRange:"activas / en alcance",analysisRequiredOff:"Activación desde OFF",outpostTitle:"Avanzadas dentro del alcance de 7 campos",outpostName:"Avanzada",outpostCoords:"Coordenadas",outpostLevel:"Nivel",outpostEmpty:"No hay avanzadas en este alcance",analysisBaseList:"Bases en un radio de 4 campos",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = activa · × = OFF demasiado baja · ? = OFF no disponible",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordenadas",analysisBaseHeaderOff:"Nivel OFF",analysisNoActivatingBases:"No hay bases activadoras",analysisGoToCoords:"Centrar el mapa en estas coordenadas",analysisBases:"bases",analysisLoading:"Comprobando bases de alianza en el alcance …",analysisMembers:"Consultando miembros de la alianza …",analysisNotLoaded:"Aún no hay datos OFF – pulsa ↻",analysisNoData:"No se pudieron obtener datos OFF",analysisNoAlliance:"Datos de miembros no disponibles",analysisNoTunnel:"No se encontró el nivel del túnel",analysisOffPending:"Cargando valores OFF …",analysisOffMissing:"Valores OFF no disponibles",analysisPartial:"Datos incompletos",analysisReady:"Análisis actualizado",placeholder:"345:345",show:"Mostrar",hide:"Ocultar",remove:"Eliminar",invalid:"Formato: 345:345",duplicate:"El túnel ya está añadido",tunnelRange:"Alcance del túnel (7 campos)",uWeaponRange:"Alcance de armas U (8 / 10 / 12 campos)",attackRange:"Alcance de ataque (10 campos)",pick:"Establecer el centrado directamente en el mapa",pickActive:"Haz clic en una casilla – se establecerá el centrado",stop:"Finalizar script",fields:"campos",u8:"8 campos",u10:"10 campos",u12:"12 campos",coordinateCross:"Mostrar cruz grande de coordenadas",tunnelFill:"Rellenar de forma transparente el alcance del túnel/ataque",outpostLabels:"Mostrar etiquetas de avanzadas en el mapa",offBasesStart:"Mostrar bases OFF al iniciar",analysisBaseShow:"Bases en el área de activación – Mostrar",analysisBaseHide:"Bases en el área de activación – Ocultar",rangeShow:"Alcance – Mostrar",rangeHide:"Alcance – Ocultar"},
-      fr:{title:"Script de portée et d’apparition des tunnels",analysisLoad:"Activation",analysisRefresh:"Actualiser les données OFF",analysisAverage:"OFF moy. (Top 5)",analysisNoBasesInRange:"Aucune base dans un rayon de 4 cases",analysisNoOffInRange:"Aucune base avec niveau OFF disponible dans un rayon de 4 cases",analysisActiveInRange:"actives / dans la portée",analysisRequiredOff:"Activation à partir de OFF",outpostTitle:"Avant-postes dans la portée de 7 cases",outpostName:"Avant-poste",outpostCoords:"Coordonnées",outpostLevel:"Niveau",outpostEmpty:"Aucun avant-poste dans cette portée",analysisBaseList:"Bases dans un rayon de 4 cases",analysisBaseTopFiveHint:"★ = Top 5 · ✓ = active · × = OFF trop faible · ? = OFF manquante",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordonnées",analysisBaseHeaderOff:"Niveau OFF",analysisNoActivatingBases:"Aucune base activante",analysisGoToCoords:"Centrer la carte sur ces coordonnées",analysisBases:"bases",analysisLoading:"Vérification des bases dans la portée du tunnel …",analysisMembers:"Interrogation des membres de l’alliance …",analysisNotLoaded:"Aucune donnée OFF – appuyez sur ↻",analysisNoData:"Aucune donnée OFF récupérée",analysisNoAlliance:"Données des membres indisponibles",analysisNoTunnel:"Niveau du tunnel introuvable",analysisOffPending:"Chargement des valeurs OFF …",analysisOffMissing:"Valeurs OFF indisponibles",analysisPartial:"Données incomplètes",analysisReady:"Analyse à jour",placeholder:"345:345",show:"Afficher",hide:"Masquer",remove:"Supprimer",invalid:"Format : 345:345",duplicate:"Tunnel déjà ajouté",tunnelRange:"Portée du tunnel (7 cases)",uWeaponRange:"Portée des armes U (8 / 10 / 12 cases)",attackRange:"Portée d’attaque (10 cases)",pick:"Définir le centrage directement sur la carte",pickActive:"Cliquez sur une case – le centrage sera défini",stop:"Arrêter le script",fields:"cases",u8:"8 cases",u10:"10 cases",u12:"12 cases",coordinateCross:"Afficher le grand réticule de coordonnées",tunnelFill:"Remplir en transparence la portée du tunnel/de l’attaque",outpostLabels:"Afficher les étiquettes des avant-postes sur la carte",offBasesStart:"Afficher les bases OFF au démarrage",analysisBaseShow:"Bases dans la zone d’activation – Afficher",analysisBaseHide:"Bases dans la zone d’activation – Masquer",rangeShow:"Portée – Afficher",rangeHide:"Portée – Masquer"}
+      de:{title:"Tunnel Spawn & Range Skript",viewLabel:"Ansicht",viewCompact:"Kompakt",viewDetailed:"Ausführlich",sectionCollapse:"Tunnelbereich einklappen",sectionExpand:"Tunnelbereich ausklappen",analysisLoad:"Auslastung",analysisRefresh:"OFF-Daten aktualisieren",analysisAverageActivating:"Ø OFF aktivierend",analysisAverageAll:"Ø OFF alle Basen",analysisAverageRemaining:"Ø OFF nach Ausblenden",analysisNoBasesInRange:"Keine Basen im 4-Felder-Bereich",analysisNoOffInRange:"Keine Basen mit ermittelter OFF im 4-Felder-Bereich",analysisActiveInRange:"aktiv / im Bereich",analysisRequiredOff:"Aktivierung ab OFF",outpostTitle:"Vorposten in der 7-Felder-Range",outpostName:"Vorposten",outpostCoords:"Koordinaten",outpostLevel:"Stufe",outpostEmpty:"Keine Vorposten in dieser Tunnelrange",analysisBaseList:"Basen im 4-Felder-Bereich",analysisBaseShow:"Basen im Aktivierungsbereich – Einblenden",analysisBaseHide:"Basen im Aktivierungsbereich – Ausblenden",analysisBaseTopFiveHint:"✓ = aktiviert · × = OFF zu niedrig · ? = OFF fehlt",analysisBaseMapAction:"Ausgewählte Basen – Ausblenden",analysisBaseMapHide:"Ausgewählte Basen – Ausblenden",analysisBaseMapShow:"Ausgewählte Basen – Einblenden",analysisBaseCollapse:"Basenanzeige einklappen",analysisBaseExpand:"Basenanzeige ausklappen",analysisBaseHeaderBase:"Basis",analysisBaseHeaderCoords:"Koordinaten",analysisBaseHeaderOff:"OFF-Höhe",analysisNoActivatingBases:"Keine aktivierenden Basen",analysisGoToCoords:"Kartenansicht auf diese Koordinaten zentrieren",analysisBases:"Basen",analysisLoading:"Allianzbasen im Einzugsgebiet werden geprüft …",analysisMembers:"Allianzmitglieder werden abgefragt …",analysisNotLoaded:"Noch keine OFF-Daten – ↻ drücken",analysisNoData:"Keine OFF-Daten ermittelt",analysisNoAlliance:"Keine Allianz-Mitgliederdaten verfügbar",analysisNoTunnel:"Tunnel-Level auf der Karte nicht gefunden",analysisOffPending:"OFF-Werte werden geladen …",analysisOffMissing:"OFF-Werte nicht verfügbar",analysisPartial:"Daten unvollständig",analysisReady:"Auswertung aktuell",placeholder:"345:345",show:"Einblenden",hide:"Ausblenden",remove:"Entfernen",invalid:"Format: 345:345",duplicate:"Tunnel bereits vorhanden",tunnelRange:"Tunnel Range (7 Felder)",uWeaponRange:"U-Waffen Range (8 / 10 / 12 Felder)",attackRange:"Angriffs Range (10 Felder)",pick:"Zentrierung direkt auf Karte setzen",pickActive:"Kartenfeld anklicken – Zentrierung wird gesetzt",stop:"Script beenden",fields:"Felder",u8:"8 Felder",u10:"10 Felder",u12:"12 Felder",coordinateCross:"Großes Koordinatenkreuz anzeigen",tunnelFill:"Tunnel-/Angriffs-Range transparent füllen",outpostLabels:"Vorposten-Labels anzeigen",offBasesStart:"OFF-Basen beim Start anzeigen",rangeShow:"Range – Einblenden",rangeHide:"Range – Ausblenden"},
+      en:{title:"Tunnel Spawn & Range Script",viewLabel:"View",viewCompact:"Compact",viewDetailed:"Detailed",sectionCollapse:"Collapse tunnel section",sectionExpand:"Expand tunnel section",analysisLoad:"Load",analysisRefresh:"Refresh OFF data",analysisAverageActivating:"Avg. OFF activating",analysisAverageAll:"Avg. OFF all bases",analysisAverageRemaining:"Avg. OFF remaining bases",analysisNoBasesInRange:"No bases within 4 fields",analysisNoOffInRange:"No bases with a retrieved OFF level within 4 fields",analysisActiveInRange:"active / in range",analysisRequiredOff:"Activation from OFF",outpostTitle:"Outposts within the 7-field range",outpostName:"Outpost",outpostCoords:"Coordinates",outpostLevel:"Level",outpostEmpty:"No outposts in this tunnel range",analysisBaseList:"Bases within 4 fields",analysisBaseTopFiveHint:"✓ = active · × = OFF too low · ? = OFF missing",analysisBaseMapAction:"Selected bases – Hide",analysisBaseMapHide:"Selected bases – Hide",analysisBaseMapShow:"Selected bases – Show",analysisBaseCollapse:"Collapse base list",analysisBaseExpand:"Expand base list",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordinates",analysisBaseHeaderOff:"OFF level",analysisNoActivatingBases:"No activating bases",analysisGoToCoords:"Center map on these coordinates",analysisBases:"bases",analysisLoading:"Checking alliance bases in tunnel range …",analysisMembers:"Requesting alliance members …",analysisNotLoaded:"No OFF data yet – press ↻",analysisNoData:"No OFF data retrieved",analysisNoAlliance:"Alliance member data unavailable",analysisNoTunnel:"Tunnel level not found on map",analysisOffPending:"Loading OFF values …",analysisOffMissing:"OFF values unavailable",analysisPartial:"Data incomplete",analysisReady:"Analysis up to date",placeholder:"345:345",show:"Show",hide:"Hide",remove:"Remove",invalid:"Format: 345:345",duplicate:"Tunnel already added",tunnelRange:"Tunnel Range (7 fields)",uWeaponRange:"U-Weapon Range (8 / 10 / 12 fields)",attackRange:"Attack Range (10 fields)",pick:"Set centering directly on map",pickActive:"Click a map tile – centering will be set",stop:"Stop script",fields:"fields",u8:"8 fields",u10:"10 fields",u12:"12 fields",coordinateCross:"Show large coordinate crosshair",tunnelFill:"Fill Tunnel/Attack Range transparently",outpostLabels:"Show outpost labels on map",offBasesStart:"Show OFF bases on startup",analysisBaseShow:"Bases in activation area – Show",analysisBaseHide:"Bases in activation area – Hide",rangeShow:"Range – Show",rangeHide:"Range – Hide"},
+      es:{title:"Script de rango y aparición de túneles",viewLabel:"Vista",viewCompact:"Compacta",viewDetailed:"Detallada",sectionCollapse:"Contraer sección del túnel",sectionExpand:"Expandir sección del túnel",analysisLoad:"Activación",analysisRefresh:"Actualizar datos OFF",analysisAverageActivating:"OFF media activadora",analysisAverageAll:"OFF media todas las bases",analysisAverageRemaining:"OFF media tras ocultar",analysisNoBasesInRange:"No hay bases en un radio de 4 campos",analysisNoOffInRange:"No hay bases con nivel OFF disponible en un radio de 4 campos",analysisActiveInRange:"activas / en alcance",analysisRequiredOff:"Activación desde OFF",outpostTitle:"Avanzadas dentro del alcance de 7 campos",outpostName:"Avanzada",outpostCoords:"Coordenadas",outpostLevel:"Nivel",outpostEmpty:"No hay avanzadas en este alcance",analysisBaseList:"Bases en un radio de 4 campos",analysisBaseTopFiveHint:"✓ = activa · × = OFF demasiado baja · ? = OFF no disponible",analysisBaseMapAction:"Bases seleccionadas – Ocultar",analysisBaseMapHide:"Bases seleccionadas – Ocultar",analysisBaseMapShow:"Bases seleccionadas – Mostrar",analysisBaseCollapse:"Contraer lista de bases",analysisBaseExpand:"Expandir lista de bases",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordenadas",analysisBaseHeaderOff:"Nivel OFF",analysisNoActivatingBases:"No hay bases activadoras",analysisGoToCoords:"Centrar el mapa en estas coordenadas",analysisBases:"bases",analysisLoading:"Comprobando bases de alianza en el alcance …",analysisMembers:"Consultando miembros de la alianza …",analysisNotLoaded:"Aún no hay datos OFF – pulsa ↻",analysisNoData:"No se pudieron obtener datos OFF",analysisNoAlliance:"Datos de miembros no disponibles",analysisNoTunnel:"No se encontró el nivel del túnel",analysisOffPending:"Cargando valores OFF …",analysisOffMissing:"Valores OFF no disponibles",analysisPartial:"Datos incompletos",analysisReady:"Análisis actualizado",placeholder:"345:345",show:"Mostrar",hide:"Ocultar",remove:"Eliminar",invalid:"Formato: 345:345",duplicate:"El túnel ya está añadido",tunnelRange:"Alcance del túnel (7 campos)",uWeaponRange:"Alcance de armas U (8 / 10 / 12 campos)",attackRange:"Alcance de ataque (10 campos)",pick:"Establecer el centrado directamente en el mapa",pickActive:"Haz clic en una casilla – se establecerá el centrado",stop:"Finalizar script",fields:"campos",u8:"8 campos",u10:"10 campos",u12:"12 campos",coordinateCross:"Mostrar cruz grande de coordenadas",tunnelFill:"Rellenar de forma transparente el alcance del túnel/ataque",outpostLabels:"Mostrar etiquetas de avanzadas en el mapa",offBasesStart:"Mostrar bases OFF al iniciar",analysisBaseShow:"Bases en el área de activación – Mostrar",analysisBaseHide:"Bases en el área de activación – Ocultar",rangeShow:"Alcance – Mostrar",rangeHide:"Alcance – Ocultar"},
+      fr:{title:"Script de portée et d’apparition des tunnels",viewLabel:"Affichage",viewCompact:"Compact",viewDetailed:"Détaillé",sectionCollapse:"Réduire la section du tunnel",sectionExpand:"Développer la section du tunnel",analysisLoad:"Activation",analysisRefresh:"Actualiser les données OFF",analysisAverageActivating:"OFF moy. activante",analysisAverageAll:"OFF moy. toutes les bases",analysisAverageRemaining:"OFF moy. après masquage",analysisNoBasesInRange:"Aucune base dans un rayon de 4 cases",analysisNoOffInRange:"Aucune base avec niveau OFF disponible dans un rayon de 4 cases",analysisActiveInRange:"actives / dans la portée",analysisRequiredOff:"Activation à partir de OFF",outpostTitle:"Avant-postes dans la portée de 7 cases",outpostName:"Avant-poste",outpostCoords:"Coordonnées",outpostLevel:"Niveau",outpostEmpty:"Aucun avant-poste dans cette portée",analysisBaseList:"Bases dans un rayon de 4 cases",analysisBaseTopFiveHint:"✓ = active · × = OFF trop faible · ? = OFF manquante",analysisBaseMapAction:"Bases sélectionnées – Masquer",analysisBaseMapHide:"Bases sélectionnées – Masquer",analysisBaseMapShow:"Bases sélectionnées – Afficher",analysisBaseCollapse:"Réduire la liste des bases",analysisBaseExpand:"Développer la liste des bases",analysisBaseHeaderBase:"Base",analysisBaseHeaderCoords:"Coordonnées",analysisBaseHeaderOff:"Niveau OFF",analysisNoActivatingBases:"Aucune base activante",analysisGoToCoords:"Centrer la carte sur ces coordonnées",analysisBases:"bases",analysisLoading:"Vérification des bases dans la portée du tunnel …",analysisMembers:"Interrogation des membres de l’alliance …",analysisNotLoaded:"Aucune donnée OFF – appuyez sur ↻",analysisNoData:"Aucune donnée OFF récupérée",analysisNoAlliance:"Données des membres indisponibles",analysisNoTunnel:"Niveau du tunnel introuvable",analysisOffPending:"Chargement des valeurs OFF …",analysisOffMissing:"Valeurs OFF indisponibles",analysisPartial:"Données incomplètes",analysisReady:"Analyse à jour",placeholder:"345:345",show:"Afficher",hide:"Masquer",remove:"Supprimer",invalid:"Format : 345:345",duplicate:"Tunnel déjà ajouté",tunnelRange:"Portée du tunnel (7 cases)",uWeaponRange:"Portée des armes U (8 / 10 / 12 cases)",attackRange:"Portée d’attaque (10 cases)",pick:"Définir le centrage directement sur la carte",pickActive:"Cliquez sur une case – le centrage sera défini",stop:"Arrêter le script",fields:"cases",u8:"8 cases",u10:"10 cases",u12:"12 cases",coordinateCross:"Afficher le grand réticule de coordonnées",tunnelFill:"Remplir en transparence la portée du tunnel/de l’attaque",outpostLabels:"Afficher les étiquettes des avant-postes sur la carte",offBasesStart:"Afficher les bases OFF au démarrage",analysisBaseShow:"Bases dans la zone d’activation – Afficher",analysisBaseHide:"Bases dans la zone d’activation – Masquer",rangeShow:"Portée – Afficher",rangeHide:"Portée – Masquer"}
     };
 
     function detectLanguage() {
@@ -73,6 +73,9 @@
       fetching: false, complete: false, error: null, bases: [], partial: false, stage: "members",
       cycle: 0, requested: 0, received: 0, failed: 0, updatedAt: 0, refreshQueued: false
     };
+    // Ausgewählte Basen und reversible Karten-Ausblendungen (nur laufende Sitzung).
+    const selectedBaseKeys = new Set();
+    const hiddenBaseObjects = new Map();
     // Globale Checkbox-Einstellungen dauerhaft speichern, damit sie auch nach einem Spielneustart erhalten bleiben.
     const SETTINGS_STORAGE_KEY = "CnCTA_TunnelSpawnRange_Settings_v1";
     function loadSavedCheckboxSettings() {
@@ -140,6 +143,37 @@
     const css = document.createElement("style");
     css.textContent = `
       #tsr-panel{display:none;position:fixed;right:12px;top:150px;z-index:2147483000;width:270px;padding:8px;background:rgba(20,24,30,.94);color:#eee;border:1px solid #657080;border-radius:5px;font:12px Arial,sans-serif;box-shadow:0 2px 8px #0008}
+      #tsr-panel.tsr-detailed{width:300px}
+      #tsr-dock{box-sizing:border-box;display:none;position:fixed;z-index:2147482999;padding:10px;background:rgba(20,24,30,.96);color:#eee;border:1px solid #657080;border-radius:5px;box-shadow:0 2px 8px #0008;overflow:auto}
+      #tsr-dock .tsr-entry{padding:7px 0 9px;border-top:1px solid #ffffff30}
+      #tsr-dock .tsr-item{font-size:15px;gap:8px}
+      #tsr-dock .tsr-item-toggle{width:16px;height:16px}
+      #tsr-dock .tsr-item-color{width:13px;height:13px}
+      #tsr-dock .tsr-item button{font-size:20px}
+      #tsr-dock .tsr-item .tsr-section-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:25px;height:23px;margin:0;padding:0;border:1px solid #718398;border-radius:3px;background:#263746;color:#dce3eb;font:bold 17px Arial,sans-serif;line-height:1;cursor:pointer}
+      #tsr-dock .tsr-item .tsr-section-toggle:hover{background:#34485b;border-color:#a1b4c8}
+      #tsr-dock #tsr-list{margin:0;max-height:none;overflow:visible}
+      #tsr-dock .tsr-analysis{margin:7px 0 0 24px;padding:10px 12px;font-size:15px}
+      #tsr-dock .tsr-analysis-line{gap:12px;line-height:1.6}
+      #tsr-dock .tsr-analysis-value{font-size:16px}
+      #tsr-dock .tsr-analysis-bar{height:9px;margin:6px 0}
+      #tsr-dock .tsr-analysis-note{margin-top:5px;font-size:13px;line-height:1.4}
+      #tsr-dock .tsr-analysis-base-title{margin-top:7px;padding-top:5px;font-size:16px;line-height:1.25}
+      #tsr-dock .tsr-analysis-base-toggle{margin-top:8px;padding:8px 10px;font-size:13px;line-height:1.35;text-align:center}
+      #tsr-dock .tsr-analysis-base-hint{margin-top:2px;font-size:13px;line-height:1.2}
+      #tsr-dock .tsr-analysis-base-header,#tsr-dock .tsr-analysis-base-row{grid-template-columns:18px minmax(0,1fr) 82px 62px;column-gap:5px}
+      #tsr-dock .tsr-analysis-base-select{width:14px;height:14px;margin:0;accent-color:#48a9e8;cursor:pointer}
+      #tsr-dock .tsr-analysis-base-header{margin-top:5px;padding:4px 5px;font-size:14px;line-height:1.2}
+      #tsr-dock .tsr-analysis-base-row{padding:3px 5px;font-size:14px;line-height:1.2}
+      #tsr-dock .tsr-analysis-base-empty{font-size:13px;padding:4px 5px}
+      #tsr-dock .tsr-analysis-base-section[hidden]{display:none!important}
+      #tsr-view-row{display:block;margin-top:9px;padding:7px 8px 8px;border:1px solid #4b9bc8;border-radius:4px;background:rgba(48,105,139,.20);color:#dce3eb}
+      #tsr-view-label{display:block;margin:0 0 5px;color:#9bdcff;font-size:11px;font-weight:bold;letter-spacing:.45px;text-transform:uppercase}
+      #tsr-panel #tsr-view{display:block;width:100%;min-height:31px;padding:5px 8px;border:1px solid #6aa9cf;border-radius:3px;background:#172b39;color:#fff;font: bold 13px Arial,sans-serif;cursor:pointer}
+      #tsr-panel #tsr-view:hover{border-color:#a1d9fa;background:#203d50}
+      #tsr-map-hide{display:block;width:100%;margin-top:5px;padding:5px 7px;border:1px solid #657080;border-radius:3px;background:#263746;color:#dce3eb;font:11px Arial,sans-serif;line-height:1.25;cursor:pointer}
+      #tsr-map-hide:hover{background:#34485b;border-color:#8da2b8}
+      @media(max-width:850px){#tsr-panel.tsr-detailed{width:270px}}
       #tsr-panel *{box-sizing:border-box}#tsr-head{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px;font-weight:bold;cursor:move;user-select:none}
       #tsr-title{flex:1;cursor:move}#tsr-lang{cursor:pointer}
       #tsr-panel input,#tsr-panel select{background:#111820;color:#fff;border:1px solid #596575;border-radius:3px;padding:4px;min-width:0}
@@ -162,14 +196,14 @@
       .tsr-analysis-base-section{margin-top:2px}
       #tsr-panel .tsr-analysis-base-section[hidden]{display:none!important}
       .tsr-analysis-base-hint{margin-top:1px;color:var(--tsr-tunnel-color);font-size:9px;line-height:1.25;opacity:.9}
-      .tsr-analysis-base-header,.tsr-analysis-base-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 48px;align-items:center;column-gap:4px}
+      .tsr-analysis-base-header,.tsr-analysis-base-row{display:grid;grid-template-columns:16px minmax(0,1fr) 76px 48px;align-items:center;column-gap:4px}
       .tsr-analysis-base-header{margin-top:4px;padding:3px 2px;background:#ffffff10;border-radius:2px;color:var(--tsr-tunnel-color);font-size:9px;font-weight:bold;line-height:1.25}
-      .tsr-analysis-base-header span:nth-child(2),.tsr-analysis-base-header span:nth-child(3){text-align:center}
+      .tsr-analysis-base-header span:nth-child(3),.tsr-analysis-base-header span:nth-child(4){text-align:center}
+      .tsr-analysis-base-select{width:13px;height:13px;margin:0;accent-color:#48a9e8;cursor:pointer}
       .tsr-analysis-base-list{display:grid;gap:1px;margin-top:2px}
       .tsr-analysis-base-row{padding:3px 2px;color:var(--tsr-base-status-color);font-size:10px;line-height:1.25}
       .tsr-analysis-base-row:nth-child(even){background:#ffffff08}
       .tsr-analysis-base-name{min-width:0;overflow-wrap:anywhere;text-align:left;color:inherit}
-      .tsr-analysis-base-row.is-top5 .tsr-analysis-base-name{font-weight:bold}
       .tsr-analysis-base-coord{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:center;text-decoration:underline;cursor:pointer;white-space:nowrap}
       .tsr-analysis-base-coord:hover{filter:brightness(1.25)}
       .tsr-analysis-base-off{color:inherit;font-variant-numeric:tabular-nums;font-weight:bold;text-align:center;white-space:nowrap}
@@ -178,7 +212,7 @@
       .tsr-item-color{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
       .tsr-item-coord{flex:1;min-width:0}
       .tsr-item.disabled .tsr-item-coord{opacity:.45;text-decoration:line-through}
-      .tsr-item button{background:transparent;color:#ddd;border:0;cursor:pointer;margin-left:auto}#tsr-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:5px;color:#c4ccd5;font-size:11px}
+      .tsr-item button{background:transparent;color:#ddd;border:0;cursor:pointer;margin-left:auto}.tsr-item .tsr-section-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:19px;margin:0 2px;padding:0;border:1px solid #718398;border-radius:3px;background:#263746;color:#dce3eb;font:bold 15px Arial,sans-serif;line-height:1;cursor:pointer}.tsr-item .tsr-section-toggle:hover{background:#34485b;border-color:#a1b4c8}#tsr-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:5px;color:#c4ccd5;font-size:11px}
       #tsr-error{color:#ff9b9b;min-height:14px;margin-top:4px;font-size:11px}#tsr-overlay{position:fixed;z-index:2147482000;pointer-events:none}
     `;
     document.head.appendChild(css);
@@ -188,6 +222,8 @@
     panel.innerHTML = `<div id="tsr-head"><span id="tsr-title"></span><select id="tsr-lang" aria-label="Language"><option value="de">DE</option><option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option></select></div>
       <div style="display:flex;gap:4px"><input id="tsr-coord" maxlength="9" placeholder="345:345"><button id="tsr-add" type="button">+</button></div>
       <button id="tsr-pick" type="button"></button>
+      <div id="tsr-view-row"><label id="tsr-view-label" for="tsr-view"></label><select id="tsr-view"><option value="compact"></option><option value="detailed"></option></select></div>
+      <button id="tsr-map-hide" type="button"></button>
       <div id="tsr-error"></div><div id="tsr-list"></div>
       <div id="tsr-settings">
         <label class="tsr-choice"><input id="tsr-mode-tunnel" type="checkbox"><span id="tsr-label-tunnel"></span></label>
@@ -201,17 +237,63 @@
       </div>
       <div id="tsr-foot"><span id="tsr-range"></span><div style="display:flex;gap:4px"><button id="tsr-refresh" type="button">↻</button><button id="tsr-toggle" type="button"></button><button id="tsr-stop" type="button"></button></div></div>`;
     document.body.appendChild(panel);
+    const dock = document.createElement("div");
+    dock.id = "tsr-dock";
+    document.body.appendChild(dock);
+    let viewMode = "compact";
+    try { viewMode = localStorage.getItem("cncta-tunnel-range-view") === "detailed" ? "detailed" : "compact"; } catch (_) {}
+    function positionAnalysisDock() {
+      if (viewMode !== "detailed" || panel.style.display === "none") return;
+      const rect = panel.getBoundingClientRect();
+      const gap = 10;
+      const margin = 12;
+      const spaceRight = Math.max(0, window.innerWidth - rect.right - gap - margin);
+      const spaceLeft = Math.max(0, rect.left - gap - margin);
+      // Die Auswertung wird immer seitlich angedockt. Reicht rechts der Platz
+      // nicht aus (z. B. Bedienfenster am rechten Bildschirmrand), wechselt sie
+      // auf die linke Seite statt unter das Bedienfenster zu springen.
+      const dockOnRight = spaceRight >= 280 || (spaceRight >= spaceLeft && spaceRight >= 220);
+      const available = dockOnRight ? spaceRight : spaceLeft;
+      const width = Math.min(380, Math.max(220, available));
+      const left = dockOnRight ? rect.right + gap : rect.left - gap - width;
+      dock.style.left = `${Math.max(margin, Math.min(left, window.innerWidth - width - margin))}px`;
+      dock.style.right = "auto";
+      dock.style.top = `${Math.max(margin, rect.top)}px`;
+      dock.style.width = `${width}px`;
+      dock.style.maxHeight = `calc(100vh - ${Math.max(margin, rect.top + margin)}px)`;
+    }
+    function applyViewMode() {
+      const list = $("tsr-list");
+      panel.classList.toggle("tsr-detailed", viewMode === "detailed");
+      $("tsr-map-hide").style.display = viewMode === "compact" ? "block" : "none";
+      if (viewMode === "detailed") {
+        dock.appendChild(list);
+        dock.style.display = panel.style.display === "block" ? "block" : "none";
+        panel.style.width = window.innerWidth <= 850 ? "270px" : "300px";
+        positionAnalysisDock();
+      } else {
+        panel.insertBefore(list, $("tsr-settings"));
+        dock.style.display = "none";
+        panel.style.width = "270px";
+      }
+      $("tsr-view").value = viewMode;
+    }
     const overlay = document.createElement("canvas");
     overlay.id = "tsr-overlay";
     document.body.appendChild(overlay);
     const ctx = overlay.getContext("2d");
     const $ = id => document.getElementById(id);
+    $("tsr-map-hide").addEventListener("click",toggleSelectedBasesOnMap);
     $("tsr-lang").value = lang;
     saveCheckboxSettings();
 
     function renderPanel() {
       const t = TXT[lang];
       $("tsr-title").textContent=t.title;
+      $("tsr-view-label").textContent=t.viewLabel;
+      $("tsr-view").options[0].textContent=t.viewCompact;
+      $("tsr-view").options[1].textContent=t.viewDetailed;
+      $("tsr-map-hide").textContent=getSelectedBaseMapActionText();
       $("tsr-coord").placeholder=t.placeholder;
       $("tsr-pick").textContent=pickMode?t.pickActive:t.pick;
       $("tsr-pick").classList.toggle("active",pickMode);
@@ -294,6 +376,18 @@
         label.style.color=item.color;
         label.style.fontWeight="bold";
 
+        const sectionToggle=document.createElement("button");
+        sectionToggle.type="button";
+        sectionToggle.className="tsr-section-toggle";
+        sectionToggle.textContent=item.showDetailedAnalysis===false?"+":"−";
+        sectionToggle.title=item.showDetailedAnalysis===false?t.sectionExpand:t.sectionCollapse;
+        sectionToggle.setAttribute("aria-label",sectionToggle.title);
+        sectionToggle.setAttribute("aria-expanded",String(item.showDetailedAnalysis!==false));
+        sectionToggle.addEventListener("click",()=>{
+          item.showDetailedAnalysis=item.showDetailedAnalysis===false;
+          updateTunnelAnalysisDisplay();
+        });
+
         const remove=document.createElement("button");
         remove.type="button";
         remove.textContent="×";
@@ -302,23 +396,26 @@
 
         const analysis=document.createElement("div");
         analysis.className="tsr-analysis";
-        analysis.innerHTML=`<div class="tsr-analysis-line"><span class="tsr-analysis-load-label"></span><span class="tsr-analysis-value tsr-analysis-load-value">—</span></div><div class="tsr-analysis-bar"><div class="tsr-analysis-fill"></div></div><div class="tsr-analysis-line"><span class="tsr-analysis-average-label"></span><span class="tsr-analysis-value tsr-analysis-average-value">—</span></div><div class="tsr-analysis-note"></div><button class="tsr-analysis-base-toggle" type="button"></button><div class="tsr-analysis-base-section"><div class="tsr-analysis-base-title"></div><div class="tsr-analysis-base-hint"></div><div class="tsr-analysis-base-header"><span></span><span></span><span></span></div><div class="tsr-analysis-base-list"></div></div>`;
+        analysis.innerHTML=`<div class="tsr-analysis-line"><span class="tsr-analysis-load-label"></span><span class="tsr-analysis-value tsr-analysis-load-value">—</span></div><div class="tsr-analysis-bar"><div class="tsr-analysis-fill"></div></div><div class="tsr-analysis-line"><span class="tsr-analysis-average-activating-label"></span><span class="tsr-analysis-value tsr-analysis-average-activating-value">—</span></div><div class="tsr-analysis-line"><span class="tsr-analysis-average-all-label"></span><span class="tsr-analysis-value tsr-analysis-average-all-value">—</span></div><div class="tsr-analysis-line"><span class="tsr-analysis-average-remaining-label"></span><span class="tsr-analysis-value tsr-analysis-average-remaining-value">—</span></div><div class="tsr-analysis-note"></div><button class="tsr-analysis-base-toggle" type="button"></button><div class="tsr-analysis-base-section"><div class="tsr-analysis-base-title"></div><div class="tsr-analysis-base-hint"></div><div class="tsr-analysis-base-header"><span></span><span></span><span></span><span hidden></span></div><div class="tsr-analysis-base-list"></div></div>`;
 
         const baseToggle=analysis.querySelector(".tsr-analysis-base-toggle");
         baseToggle.addEventListener("click",()=>{
-          // Die vollständige Basenliste lässt sich je Tunnel unabhängig ein- und ausklappen.
-          // Im renderPanel-Loop heißt das aktuelle Tunnelobjekt "item" (nicht "tunnel").
-          // Der frühere falsche Variablenzugriff löste einen ReferenceError aus und
-          // verhinderte dadurch jede Reaktion auf den Buttonklick.
+          if (viewMode === "detailed") {
+            // Ausführliche Ansicht: Der Button blendet die ausgewählten Basen auf der Karte aus/ein.
+            toggleSelectedBasesOnMap();
+            return;
+          }
+          // Kompaktansicht: Der Button klappt ausschließlich die Basenliste ein/aus.
           item.showBaseList = item.showBaseList === false;
           updateTunnelAnalysisDisplay();
         });
 
-        row.append(toggle,swatch,label,remove);
+        row.append(toggle,swatch,label,sectionToggle,remove);
         entry.append(row,analysis);
         $("tsr-list").appendChild(entry);
       });
       updateTunnelAnalysisDisplay();
+      applyViewMode();
     }
     function nextTunnelColor() {
       const used = new Set(tunnels.map(tunnel => tunnel.color));
@@ -993,17 +1090,127 @@
       } catch (_) { return null; }
     }
 
+    function baseSelectionKey(base) {
+      return `${base.id ?? ""}@${base.x}:${base.y}`;
+    }
+
+    function getCurrentRegion() {
+      try { return ClientLib?.Vis?.VisMain?.GetInstance?.()?.get_Region?.() ?? null; }
+      catch (_) { return null; }
+    }
+
+    // Das Ausblenden verwendet denselben bewährten Weg wie Raidhelper 0.3.9:
+    // Infos ausblenden und die Grafik-Deckkraft auf 0 setzen. Kartenobjekte
+    // werden ausdrücklich NICHT aus dem Regionsektor entfernt oder zerstört.
+    function hideAllianceBaseOnMap(base) {
+      const key = baseSelectionKey(base);
+      if (hiddenBaseObjects.has(key)) return true;
+      const region = getCurrentRegion();
+      if (!region) {
+        console.warn("[Tunnel Spawn Range] Keine Kartenregion für das Ausblenden verfügbar.");
+        return false;
+      }
+      const gridW = region.get_GridWidth?.() ?? region.DATGZE?.();
+      const gridH = region.get_GridHeight?.() ?? region.IKICTJ?.();
+      if (!Number.isFinite(gridW) || !Number.isFinite(gridH)) return false;
+
+      let object = null;
+      try {
+        object = region.GetObjectFromPosition?.(Number(base.x) * gridW, Number(base.y) * gridH) ?? null;
+      } catch (error) {
+        console.warn("[Tunnel Spawn Range] Kartenobjekt konnte nicht gelesen werden:", base, error);
+        return false;
+      }
+      if (!object) {
+        console.warn(`[Tunnel Spawn Range] Keine sichtbare Basis bei ${base.x}:${base.y} gefunden.`);
+        return false;
+      }
+
+      const graphic = object.ITBZWC;
+      if (typeof object.HideInfos !== "function" || !graphic || typeof graphic.DDTSQI !== "function") {
+        console.warn(`[Tunnel Spawn Range] Basis ${base.x}:${base.y} bietet nicht die benötigten HideInfos-/Grafik-Funktionen; nichts verändert.`, object);
+        return false;
+      }
+
+      let originalOpacity = 1;
+      try {
+        const opacity = typeof graphic.WIXBZN === "function" ? Number(graphic.WIXBZN()) : NaN;
+        if (Number.isFinite(opacity)) originalOpacity = opacity;
+      } catch (_) {}
+
+      try {
+        hiddenBaseObjects.set(key, { object, graphic, originalOpacity });
+        object.HideInfos();
+        graphic.DDTSQI(0);
+        console.info(`[Tunnel Spawn Range] Basis auf Karte ausgeblendet: ${base.baseName || base.ownerName || base.id} (${base.x}:${base.y})`);
+        return true;
+      } catch (error) {
+        hiddenBaseObjects.delete(key);
+        try { object.ShowInfos?.(); } catch (_) {}
+        try { graphic.DDTSQI(originalOpacity); } catch (_) {}
+        console.error("[Tunnel Spawn Range] Basis konnte nicht ausgeblendet werden:", base, error);
+        return false;
+      }
+    }
+
+    function restoreAllianceBaseOnMap(base) {
+      const key = baseSelectionKey(base);
+      const saved = hiddenBaseObjects.get(key);
+      if (!saved) return true;
+      try {
+        saved.object?.ShowInfos?.();
+        saved.graphic?.DDTSQI?.(saved.originalOpacity);
+        hiddenBaseObjects.delete(key);
+        console.info(`[Tunnel Spawn Range] Basis auf Karte wiederhergestellt: ${base.baseName || base.ownerName || base.id} (${base.x}:${base.y})`);
+        return true;
+      } catch (error) {
+        console.error("[Tunnel Spawn Range] Basis konnte nicht wiederhergestellt werden:", base, error);
+        return false;
+      }
+    }
+
+    function toggleSelectedBasesOnMap() {
+      const selected = allianceState.bases.filter(base => selectedBaseKeys.has(baseSelectionKey(base)) && !base.ghost);
+      if (!selected.length) {
+        console.info("[Tunnel Spawn Range] Keine Basen ausgewählt.");
+        return;
+      }
+      // Pro Auswahl wird der Zustand umgeschaltet: sichtbare Basen ausblenden,
+      // bereits ausgeblendete Basen mit ihren Originalwerten wiederherstellen.
+      let changed = 0;
+      for (const base of selected) {
+        const ok = hiddenBaseObjects.has(baseSelectionKey(base))
+          ? restoreAllianceBaseOnMap(base)
+          : hideAllianceBaseOnMap(base);
+        if (ok) changed++;
+      }
+      updateTunnelAnalysisDisplay();
+      console.info(`[Tunnel Spawn Range] Karten-Ausblendung abgeschlossen: ${changed}/${selected.length} ausgewählte Basen verarbeitet.`);
+    }
+
+    function restoreAllHiddenBases() {
+      for (const [key, saved] of Array.from(hiddenBaseObjects.entries())) {
+        try {
+          saved.object?.ShowInfos?.();
+          saved.graphic?.DDTSQI?.(saved.originalOpacity);
+        } catch (error) {
+          console.warn(`[Tunnel Spawn Range] Ausgeblendete Basis ${key} konnte beim Beenden nicht wiederhergestellt werden:`, error);
+        }
+      }
+      hiddenBaseObjects.clear();
+    }
+
     function calculateTunnelAnalysis(tunnel) {
       const t=TXT[lang];
-      if (allianceState.error==="noAlliance") return {loadText:"—",averageText:"—",note:t.analysisNoAlliance,percent:0,displayBases:[]};
-      if (allianceState.error==="queryFailed") return {loadText:"—",averageText:"—",note:t.analysisNoData,percent:0,displayBases:[]};
+      if (allianceState.error==="noAlliance") return {loadText:"—",averageActivatingText:"—",averageAllText:"—",averageRemainingText:"—",note:t.analysisNoAlliance,percent:0,displayBases:[]};
+      if (allianceState.error==="queryFailed") return {loadText:"—",averageActivatingText:"—",averageAllText:"—",averageRemainingText:"—",note:t.analysisNoData,percent:0,displayBases:[]};
       if (allianceState.fetching) {
         const progressLabel=allianceState.stage==="members"?t.analysisMembers:t.analysisLoading;
-        return {loadText:"…",averageText:"—",note:`${progressLabel} ${allianceState.received}/${allianceState.requested}`,percent:0,displayBases:[]};
+        return {loadText:"…",averageActivatingText:"—",averageAllText:"—",averageRemainingText:"—",note:`${progressLabel} ${allianceState.received}/${allianceState.requested}`,percent:0,displayBases:[]};
       }
-      if (!allianceState.complete) return {loadText:"—",averageText:"—",note:t.analysisNotLoaded,percent:0,displayBases:[]};
+      if (!allianceState.complete) return {loadText:"—",averageActivatingText:"—",averageAllText:"—",averageRemainingText:"—",note:t.analysisNotLoaded,percent:0,displayBases:[]};
       const tunnelLevel=findTunnelLevel(tunnel);
-      if (tunnelLevel==null) return {loadText:"—",averageText:"—",note:t.analysisNoTunnel,percent:0,displayBases:[]};
+      if (tunnelLevel==null) return {loadText:"—",averageActivatingText:"—",averageAllText:"—",averageRemainingText:"—",note:t.analysisNoTunnel,percent:0,displayBases:[]};
 
       const inRange=[];
       const mainData=getMainData();
@@ -1021,11 +1228,26 @@
       const activating=inRange.filter(base=>base.activates).sort((a,b)=>b.off-a.off);
       const count=activating.length;
       const percent=Math.min(5,count)*20;
-      const topFive=activating.slice(0,5);
-      const topFiveIds=new Set(topFive.map(base=>base.id));
-      const average=topFive.length?topFive.reduce((sum,base)=>sum+base.off,0)/topFive.length:null;
+      // Der Durchschnitt berücksichtigt alle Basen mit bekanntem OFF-Wert
+      // innerhalb der 4-Felder-Range – unabhängig davon, ob ihre OFF zur
+      // Aktivierung des Tunnels ausreicht.
+      const basesWithOff=inRange.filter(base=>Number.isFinite(base.off));
+      const averageActivating=activating.length
+        ? activating.reduce((sum,base)=>sum+base.off,0)/activating.length
+        : null;
+      const averageAll=basesWithOff.length
+        ? basesWithOff.reduce((sum,base)=>sum+base.off,0)/basesWithOff.length
+        : null;
+      // Prognose-Durchschnitt: alle bekannten OFF-Werte im 4-Felder-Bereich,
+      // deren Basen nicht per Checkbox für das Ausblenden ausgewählt wurden.
+      const remainingBasesWithOff=basesWithOff.filter(base=>!selectedBaseKeys.has(baseSelectionKey(base)));
+      const averageRemaining=remainingBasesWithOff.length
+        ? remainingBasesWithOff.reduce((sum,base)=>sum+base.off,0)/remainingBasesWithOff.length
+        : null;
       const loadText=`${percent}% · ${count} ${t.analysisActiveInRange} / ${inRange.length}`;
-      const averageText=average==null?"—":average.toFixed(1);
+      const averageActivatingText=averageActivating==null?"—":averageActivating.toFixed(2);
+      const averageAllText=averageAll==null?"—":averageAll.toFixed(2);
+      const averageRemainingText=averageRemaining==null?"—":averageRemaining.toFixed(2);
 
       const unknownOff=inRange.filter(base=>!Number.isFinite(base.off)).length;
       let note=`${t.analysisRequiredOff} ≥ ${minimumOff.toFixed(2)}`;
@@ -1042,13 +1264,20 @@
         .sort((a,b)=>b.off-a.off);
 
       return {
-        loadText,averageText,note,percent,count,average,unknownOff,tunnelLevel,minimumOff,
-        displayBases,topFiveIds
+        loadText,averageActivatingText,averageAllText,averageRemainingText,note,percent,count,averageActivating,averageAll,averageRemaining,unknownOff,tunnelLevel,minimumOff,
+        displayBases
       };
     }
+    function getSelectedBaseMapActionText() {
+      const selected = allianceState.bases.filter(base => selectedBaseKeys.has(baseSelectionKey(base)) && !base.ghost);
+      const allHidden = selected.length > 0 && selected.every(base => hiddenBaseObjects.has(baseSelectionKey(base)));
+      return allHidden ? TXT[lang].analysisBaseMapShow : TXT[lang].analysisBaseMapHide;
+    }
+
     function updateTunnelAnalysisDisplay() {
       const list=$("tsr-list");
       if (!list) return;
+      $("tsr-map-hide").textContent=getSelectedBaseMapActionText();
       $("tsr-refresh").disabled=allianceState.fetching;
       const entries=list.querySelectorAll(".tsr-analysis");
       entries.forEach((element,index)=>{
@@ -1058,28 +1287,47 @@
         element.querySelector(".tsr-analysis-load-label").textContent=TXT[lang].analysisLoad;
         element.querySelector(".tsr-analysis-load-value").textContent=result.loadText;
         element.querySelector(".tsr-analysis-fill").style.width=`${result.percent||0}%`;
-        element.querySelector(".tsr-analysis-average-label").textContent=TXT[lang].analysisAverage;
-        element.querySelector(".tsr-analysis-average-value").textContent=result.averageText;
+        element.querySelector(".tsr-analysis-average-activating-label").textContent=TXT[lang].analysisAverageActivating;
+        element.querySelector(".tsr-analysis-average-activating-value").textContent=result.averageActivatingText;
+        element.querySelector(".tsr-analysis-average-all-label").textContent=TXT[lang].analysisAverageAll;
+        element.querySelector(".tsr-analysis-average-all-value").textContent=result.averageAllText;
+        element.querySelector(".tsr-analysis-average-remaining-label").textContent=TXT[lang].analysisAverageRemaining;
+        element.querySelector(".tsr-analysis-average-remaining-value").textContent=result.averageRemainingText;
         element.querySelector(".tsr-analysis-note").textContent=result.note;
 
         const baseTitle=element.querySelector(".tsr-analysis-base-title");
         const baseList=element.querySelector(".tsr-analysis-base-list");
         const baseToggle=element.querySelector(".tsr-analysis-base-toggle");
         const baseSection=element.querySelector(".tsr-analysis-base-section");
-        const showBaseList=tunnel.showBaseList!==false;
-        baseToggle.textContent=showBaseList?TXT[lang].analysisBaseHide:TXT[lang].analysisBaseShow;
-        baseToggle.setAttribute("aria-expanded",String(showBaseList));
-        baseSection.hidden=!showBaseList;
-        baseSection.style.setProperty("display",showBaseList?"block":"none","important");
+        const sectionToggle=list.querySelectorAll(".tsr-entry .tsr-section-toggle")[index];
+        if (sectionToggle) {
+          const expanded=tunnel.showDetailedAnalysis!==false;
+          sectionToggle.textContent=expanded?"−":"+";
+          sectionToggle.title=expanded?TXT[lang].sectionCollapse:TXT[lang].sectionExpand;
+          sectionToggle.setAttribute("aria-label",sectionToggle.title);
+          sectionToggle.setAttribute("aria-expanded",String(expanded));
+          sectionToggle.style.display="inline-flex";
+        }
+        element.style.display=tunnel.showDetailedAnalysis===false?"none":"";
+        // Der Einklapp-Button am Tunnelkopf steuert in beiden Ansichten den gesamten
+        // Auswertungsbereich. Der separate Button bleibt nur in Ausführlich für
+        // das Aus-/Einblenden ausgewählter Basen auf der Karte sichtbar.
+        baseToggle.style.display=viewMode==="detailed"?"block":"none";
+        baseToggle.textContent=getSelectedBaseMapActionText();
+        baseToggle.setAttribute("aria-expanded","true");
+        baseSection.hidden=false;
+        baseSection.style.setProperty("display","block","important");
         const tunnelColor=tunnel.color || RANGE_COLORS.tunnel;
         element.style.setProperty("--tsr-tunnel-color",tunnelColor);
         baseTitle.textContent=TXT[lang].analysisBaseList;
         element.querySelector(".tsr-analysis-base-hint").textContent=TXT[lang].analysisBaseTopFiveHint;
         const baseHeader=element.querySelector(".tsr-analysis-base-header");
         const headerCells=baseHeader.querySelectorAll("span");
-        headerCells[0].textContent=TXT[lang].analysisBaseHeaderBase;
-        headerCells[1].textContent=TXT[lang].analysisBaseHeaderCoords;
-        headerCells[2].textContent=TXT[lang].analysisBaseHeaderOff;
+        headerCells[0].textContent="";
+        headerCells[1].textContent=TXT[lang].analysisBaseHeaderBase;
+        headerCells[2].textContent=TXT[lang].analysisBaseHeaderCoords;
+        headerCells[3].textContent=TXT[lang].analysisBaseHeaderOff;
+        headerCells[3].hidden=false;
         baseHeader.style.color=tunnelColor;
         baseList.replaceChildren();
 
@@ -1097,11 +1345,22 @@
               row.className="tsr-analysis-base-row";
               row.style.setProperty("--tsr-tunnel-color",tunnelColor);
               row.style.setProperty("--tsr-base-status-color",base.activates?"#35d98a":"#ff6268");
-              const included=result.topFiveIds?.has(base.id)===true;
-              if (included) row.classList.add("is-top5");
               row.classList.add(base.activates?"activates":"too-weak");
 
-              const status=included?"★ ":base.activates?"✓ ":"× ";
+              const key=baseSelectionKey(base);
+              const select=document.createElement("input");
+              select.type="checkbox";
+              select.className="tsr-analysis-base-select";
+              select.checked=selectedBaseKeys.has(key);
+              select.title=lang==="de"?"Basis für Karten-Ausblendung auswählen":"Select base for map hiding";
+              select.setAttribute("aria-label",select.title);
+              select.addEventListener("change",()=>{
+                if (select.checked) selectedBaseKeys.add(key);
+                else selectedBaseKeys.delete(key);
+                updateTunnelAnalysisDisplay();
+              });
+
+              const status=base.activates?"✓ ":"× ";
               const name=document.createElement("span");
               name.className="tsr-analysis-base-name";
               name.textContent=`${status}${base.baseName || base.ownerName || `Basis ${base.id}`}`;
@@ -1117,7 +1376,7 @@
               off.className="tsr-analysis-base-off";
               off.textContent=Number.isFinite(base.off)?base.off.toFixed(2):"—";
 
-              row.append(name,coordinates,off);
+              row.append(select,name,coordinates,off);
               baseList.appendChild(row);
             }
           }
@@ -1239,6 +1498,22 @@
     });
     $("tsr-toggle").addEventListener("click",()=>{visible=!visible;renderPanel();draw();});
     $("tsr-lang").addEventListener("change",e=>{lang=LANGS.includes(e.target.value)?e.target.value:"de";renderPanel();if(showOutpostLabels)syncOutpostMarkers();});
+    $("tsr-view").addEventListener("change",e=>{
+      // Den aktuellen linken oberen Fensteranker vor dem Moduswechsel sichern.
+      // So bleibt das Bedienfenster an seiner Position, auch wenn seine Breite
+      // zwischen Kompakt und Ausführlich leicht variiert.
+      const panelRect=panel.getBoundingClientRect();
+      panel.style.left=`${panelRect.left}px`;
+      panel.style.top=`${panelRect.top}px`;
+      panel.style.right="auto";
+      viewMode=e.target.value==="detailed"?"detailed":"compact";
+      try { localStorage.setItem("cncta-tunnel-range-view",viewMode); } catch (_) {}
+      // Nach dem Verschieben der Liste die Ansichts-abhängigen Elemente neu zeichnen:
+      // In "Ausführlich" muss die Basenliste unabhängig vom Kompakt-Einklappzustand
+      // sichtbar sein und der Button muss die Kartenausblendung steuern.
+      applyViewMode();
+      updateTunnelAnalysisDisplay();
+    });
 
     function stopCoordinatePick() {
       if(!pickMode)return;
@@ -1314,6 +1589,7 @@
       const top = Math.max(0, Math.min(e.clientY - dragState.offsetY, maxTop));
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
+      positionAnalysisDock();
     });
     function finishPanelDrag(e) {
       if (!dragState || e.pointerId !== dragState.pointerId) return;
@@ -1332,6 +1608,7 @@
         panel.style.left = `${left}px`;
         panel.style.top = `${top}px`;
       }
+      positionAnalysisDock();
     });
 
     // Spielgeometrie: Mittelpunkt = Ring 0, angrenzende Felder = Ring 1.
@@ -1542,6 +1819,7 @@
       if (started) return;
       started = true;
       panel.style.display = "block";
+      applyViewMode();
       overlay.style.display = visible ? "block" : "none";
       observer = new MutationObserver(draw);
       observer.observe(document.body, { childList: true, subtree: true });
@@ -1556,6 +1834,7 @@
     // Der Eintrag in der Script-Leiste bleibt erhalten und kann das Script erneut starten.
     function stopRuntime() {
       stopCoordinatePick();
+      restoreAllHiddenBases();
       started = false;
       if (timer !== null) { clearInterval(timer); timer = null; }
       if (observer) { observer.disconnect(); observer = null; }
@@ -1575,6 +1854,7 @@
       if (ctx) ctx.clearRect(0, 0, overlay.width, overlay.height);
       overlay.style.display = "none";
       panel.style.display = "none";
+      dock.style.display = "none";
       renderPanel();
       console.log("[Tunnel Spawn Range] Script beendet und zurückgesetzt.");
     }
@@ -1590,12 +1870,14 @@
       open() {
         if (!started) startRuntime();
         panel.style.display = "block";
+        applyViewMode();
         draw();
       },
-      close() { panel.style.display = "none"; },
+      close() { panel.style.display = "none"; dock.style.display = "none"; },
       toggle() {
         if (!started) { startRuntime(); return; }
         panel.style.display = panel.style.display === "none" ? "block" : "none";
+        applyViewMode();
         draw();
       },
       setVisible(value) { visible = !!value; renderPanel(); draw(); },
@@ -1645,6 +1927,7 @@
     window[KEY]=api;
     registerInGameScriptsMenu();
 })();
+
 
 
 
