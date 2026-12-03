@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name           Tiberium Alliances Real POI Bonus HE
-// @version        1.5.0
+// @version        1.5.3
 // @namespace      https://openuserjs.org/users/petui
 // @license        GPL-3.0-or-later
 // @author         petui (Original) / Harzi (Weiterentwicklung)
@@ -18,7 +18,7 @@ var main = function() {
 'use strict';
 
 function createRealPOIBonus() {
-			console.log('[RealPOIBonus HE] v1.5.1 TEST loaded; page context active');
+			console.log('[RealPOIBonus HE] v1.5.2 loaded; page context active');
 
 			qx.Class.define('RealPOIBonus', {
 				type: 'singleton',
@@ -59,6 +59,11 @@ PoiRankingTypeToSortColumnMap: {}
                     statusLabel: null,
                     ownedPoiListContainer: null,
                     ownedPoiListRows: [],
+                    rankDetailsContainer: null,
+                    rankToggleButton: null,
+                    ownedPoiToggleButton: null,
+                    rankDetailsExpanded: false,
+                    ownedPoiListExpanded: false,
                     poiProximityLabel: null,
                     archiveBaseRadiusKey: null,
                     archiveRuinRadiusKey: null,
@@ -113,20 +118,45 @@ this.container = new qx.ui.container.Composite(new qx.ui.layout.VBox(2)).set({
                         this.downRealisticLabel = new qx.ui.basic.Label();
                         this.downOptimisticLabel = new qx.ui.basic.Label();
                         this.statusLabel = new qx.ui.basic.Label();
+                        this.rankDetailsContainer = new qx.ui.container.Composite(new qx.ui.layout.VBox(0));
+                        this.rankDetailsContainer.add(this.upLabel);
+                        this.rankDetailsContainer.add(this.upRealisticLabel);
+                        this.rankDetailsContainer.add(this.upOptimisticLabel);
+                        this.rankDetailsContainer.add(this.downLabel);
+                        this.rankDetailsContainer.add(this.downRealisticLabel);
+                        this.rankDetailsContainer.add(this.downOptimisticLabel);
+                        this.rankDetailsContainer.setVisibility('excluded');
+
+                        this.rankToggleButton = new qx.ui.form.Button('Rang Auf / Abstieg +');
+                        this.rankToggleButton.set({ width: 190 });
+                        this.rankToggleButton.addListener('execute', function() {
+                            this.rankDetailsExpanded = !this.rankDetailsExpanded;
+                            this.rankDetailsContainer.setVisibility(this.rankDetailsExpanded ? 'visible' : 'excluded');
+                            this.rankToggleButton.setLabel('Rang Auf / Abstieg ' + (this.rankDetailsExpanded ? '−' : '+'));
+                        }, this);
+
                         this.ownedPoiListContainer = new qx.ui.container.Composite(new qx.ui.layout.VBox(1));
+                        this.ownedPoiListContainer.setVisibility('excluded');
+                        this.ownedPoiToggleButton = new qx.ui.form.Button('Eigene POIs dieses Typs +');
+                        this.ownedPoiToggleButton.set({ width: 190 });
+                        this.ownedPoiToggleButton.addListener('execute', function() {
+                            this.ownedPoiListExpanded = !this.ownedPoiListExpanded;
+                            this.ownedPoiListContainer.setVisibility(this.ownedPoiListExpanded ? 'visible' : 'excluded');
+                            this.ownedPoiToggleButton.setLabel('Eigene POIs dieses Typs ' + (this.ownedPoiListExpanded ? '−' : '+'));
+                        }, this);
+
                         this.container.add(this.titleLabel);
                         this.container.add(this.amountLabel);
                         this.container.add(this.rankLabel);
-                        this.container.add(this.upLabel);
-                        this.container.add(this.upRealisticLabel);
-                        this.container.add(this.upOptimisticLabel);
-                        this.container.add(this.downLabel);
-                        this.container.add(this.downRealisticLabel);
-                        this.container.add(this.downOptimisticLabel);
+                        // Die Statusmeldung bleibt sichtbar und steht direkt unter dem Allianzrang,
+                        // unmittelbar oberhalb des Auf-/Abstiegs-Buttons.
                         this.container.add(this.statusLabel);
+                        this.container.add(this.rankToggleButton);
+                        this.container.add(this.rankDetailsContainer);
                         // Eigener vertikaler Bereich: jede Ruine erhält eine eigene Zeile.
                         this.poiProximityLabel = new qx.ui.container.Composite(new qx.ui.layout.VBox(0));
                         this.container.add(this.poiProximityLabel);
+                        this.container.add(this.ownedPoiToggleButton);
                         this.container.add(this.ownedPoiListContainer);
 
                         // Separate archive entry point; archive functionality is added independently.
