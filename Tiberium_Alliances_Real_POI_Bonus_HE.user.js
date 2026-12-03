@@ -11,6 +11,16 @@
 // @description    Umfangreiche HE-Weiterentwicklung des ursprünglichen POI-Bonus-Scripts mit POI-Archiv, Synchronisation, Rangprognosen, Koordinatensuche und Mehrsprachigkeit.
 // @include        https://*.alliances.commandandconquer.com/*/index.aspx*
 // ==/UserScript==
+
+// Changelog
+
+// 1.5.3
+// - Rang-Aufstiegs- und Rangabstiegsprognosen lassen sich über einen eigenen Button ein- und ausklappen.
+// - Die Meldung zum voraussichtlich unveränderten Rang bleibt dauerhaft direkt unter dem Allianzrang sichtbar.
+// - Die Liste der eigenen POIs dieses Typs lässt sich separat ein- und ausklappen.
+// - Beide Detailbereiche sind standardmäßig eingeklappt.
+
+
 'use strict';
 
 (function() {
