@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CnC-TA Tunnel Range
 // @namespace    https://github.com/Harzi66
-// @version      0.2.74
+// @version      0.2.77
 // @description  Displays tunnel ranges and evaluates nearby alliance tunnel activation from directly queried OFF data.
 // @author       Harzi66
 // @copyright    Copyright (c) 2026 Harzi66
@@ -14,9 +14,17 @@
 // @grant        none
 // ==/UserScript==
 
+// Changelog
 
-// Version 0.2.74:
-// Fix the script-menu startup error by safely accessing the global qx object via window.qx.
+// Version 0.2.77
+
+// - Das Informationsfenster des Spiels wird nach Auswahl von „Tunnel Range“ automatisch geschlossen.
+// - Das Informationsfenster wird auch nach Auswahl von „Koordinaten Einfügen“ geschlossen.
+// - Zum Schließen wird die native Spielfunktion closeCityInfo() verwendet.
+// - Der ausgewählte Tunnel und das Tunnel-Range-Fenster bleiben erhalten.
+// - „Tunnel Range“ wird dem Karten-Kontextmenü hinzugefügt, wenn ein Tunnel-POI ausgewählt ist.
+// - Das Tunnel-Range-Fenster wird geöffnet und der ausgewählte Tunnel automatisch übernommen und aktiviert.
+// - Das vollständige POI-Informationsfenster wird nach Auswahl von „Tunnel Range“ oder „Koordinaten Einfügen“ über die Spielfunktion closeCityInfo() geschlossen.
 
 (() => {
     "use strict";
@@ -1877,6 +1885,33 @@
         applyViewMode();
         draw();
       },
+      openForTunnel(obj) {
+        const poiType = ClientLib?.Vis?.VisObject?.EObjectType?.RegionPointOfInterest;
+        if (!obj || poiType == null || obj.get_VisObjectType?.() !== poiType || obj.get_Type?.() !== 0) {
+          console.warn("[Tunnel Spawn Range] Das ausgewählte Kartenobjekt ist kein Tunnel-POI.");
+          return;
+        }
+        const x = Number(obj.get_RawX?.());
+        const y = Number(obj.get_RawY?.());
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+          console.warn("[Tunnel Spawn Range] Tunnelkoordinaten konnten nicht gelesen werden.");
+          return;
+        }
+        if (!started) startRuntime();
+        panel.style.display = "block";
+        applyViewMode();
+        const existingTunnel = tunnels.find(tunnel => tunnel.x === x && tunnel.y === y);
+        if (existingTunnel) {
+          existingTunnel.enabled = true;
+          renderPanel();
+          refreshTunnelOutposts();
+          draw();
+          if (allianceState.fetching) allianceState.refreshQueued = true;
+          else refreshAllianceData();
+        } else {
+          addTunnelAt(x, y);
+        }
+      },
       close() { panel.style.display = "none"; dock.style.display = "none"; },
       toggle() {
         if (!started) { startRuntime(); return; }
@@ -1928,8 +1963,92 @@
       }
     }
 
+    // Add a context-menu action for tunnel POIs, following the proven
+    // RegionCityMenu integration used by RuineCleaner.
+    function registerTunnelContextButton() {
+      try {
+        const MenuClass = window.webfrontend?.gui?.region?.RegionCityMenu;
+        const menu = MenuClass?.getInstance?.();
+        if (!menu) { setTimeout(registerTunnelContextButton, 1000); return; }
+        if (menu.__tsr075Listener) return;
+        const tickSource = MenuClass.prototype.onTick?.toString?.() || "";
+        const memberMatch = tickSource.match(/this\.([A-Za-z0-9_]+)!==null\)?{?&?&?this\.[A-Za-z0-9_]+\(\)/);
+        if (!memberMatch) {
+          console.warn("[Tunnel Spawn Range] Ausgewähltes Kartenobjekt im Kontextmenü nicht erkannt.");
+          setTimeout(registerTunnelContextButton, 2000);
+          return;
+        }
+        const selectedMember = memberMatch[1];
+        const Button = window.qx?.ui?.form?.Button;
+        if (typeof Button !== "function") {
+          setTimeout(registerTunnelContextButton, 1500);
+          return;
+        }
+        const button = new Button("Tunnel Range").set({ paddingLeft: 8, paddingRight: 8 });
+        const closePoiInfo = () => {
+          // Use the game's own close routine. It closes the complete POI info
+          // view and clears the map selection/highlight just like a map click.
+          try {
+            const backgroundArea = window.qx?.core?.Init?.getApplication?.()?.getBackgroundArea?.();
+            if (typeof backgroundArea?.closeCityInfo === "function") {
+              backgroundArea.closeCityInfo();
+              return true;
+            }
+            console.debug("[Tunnel Spawn Range] closeCityInfo() ist nicht verfügbar.");
+          } catch (error) {
+            console.debug("[Tunnel Spawn Range] POI-Informationsfenster konnte nicht geschlossen werden:", error);
+          }
+          return false;
+        };
+        button.addListener("execute", () => {
+          api.openForTunnel(menu[selectedMember]);
+          // Defer until the menu action has completed, then invoke the same
+          // game routine used by The Movement and other ScriptPack tools.
+          setTimeout(closePoiInfo, 0);
+        });
+        menu.addListener("appear", () => {
+          try {
+            const selected = menu[selectedMember];
+            const poiType = ClientLib?.Vis?.VisObject?.EObjectType?.RegionPointOfInterest;
+            const isTunnel = !!selected && poiType != null &&
+              selected.get_VisObjectType?.() === poiType && selected.get_Type?.() === 0;
+            const children = menu.getChildren?.() || [];
+            if (!children.length) return;
+            const subMenu = children[0];
+            const parent = button.getLayoutParent?.();
+            if (isTunnel) {
+              if (parent !== subMenu) subMenu.add(button);
+            } else if (parent === subMenu) {
+              subMenu.remove(button);
+            }
+            // The game's existing "Koordinate Einfügen" action lives in the
+            // same POI submenu. Attach once to that action so its popup closes
+            // after the native coordinate insertion has run.
+            for (const child of subMenu.getChildren?.() || []) {
+              let label = "";
+              try { label = String(child.getLabel?.() ?? child.getCaption?.() ?? child.getText?.() ?? ""); } catch (_) {}
+              if (/Koordinate\s*Einf|Insert\s*Coordinate|Paste\s*Coordinate/i.test(label) && !child.__tsrClosePoiInfo) {
+                child.__tsrClosePoiInfo = true;
+                // The native coordinate action runs first; close the complete
+                // POI view immediately afterwards using the game's own method.
+                child.addListener?.("execute", () => setTimeout(closePoiInfo, 0));
+              }
+            }
+          } catch (error) {
+            console.warn("[Tunnel Spawn Range] Kontextmenü konnte nicht aktualisiert werden:", error);
+          }
+        });
+        menu.__tsr077Listener = true;
+        console.info("[Tunnel Spawn Range] Tunnel-Kontextmenü bereit.");
+      } catch (error) {
+        console.warn("[Tunnel Spawn Range] Kontextmenü-Integration wartet:", error);
+        setTimeout(registerTunnelContextButton, 1500);
+      }
+    }
+
     window[KEY]=api;
     registerInGameScriptsMenu();
+    registerTunnelContextButton();
 })();
 
 
