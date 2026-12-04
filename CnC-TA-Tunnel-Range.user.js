@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CnC-TA Tunnel Range
 // @namespace    https://github.com/Harzi66
-// @version      0.2.73
+// @version      0.2.74
 // @description  Displays tunnel ranges and evaluates nearby alliance tunnel activation from directly queried OFF data.
 // @author       Harzi66
 // @copyright    Copyright (c) 2026 Harzi66
@@ -13,6 +13,10 @@
 // @match        https://*.alliances.commandandconquer.com/*/index.aspx*
 // @grant        none
 // ==/UserScript==
+
+
+// Version 0.2.74:
+// Fix the script-menu startup error by safely accessing the global qx object via window.qx.
 
 (() => {
     "use strict";
@@ -1899,7 +1903,7 @@
     // Die Spieloberfläche muss dafür vollständig initialisiert sein.
     function registerInGameScriptsMenu() {
       try {
-        const app = qx?.core?.Init?.getApplication?.();
+        const app = window.qx?.core?.Init?.getApplication?.();
         if (!app?.initDone || !app.getMenuBar?.()?.getScriptsButton) {
           setTimeout(registerInGameScriptsMenu, 1000);
           return;
@@ -1927,6 +1931,9 @@
     window[KEY]=api;
     registerInGameScriptsMenu();
 })();
+
+
+
 
 
 
