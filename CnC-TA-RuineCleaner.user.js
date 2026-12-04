@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CnC-TA-RuineCleaner
 // @namespace    https://github.com/Harzi66
-// @version      0.3.10
+// @version      0.3.11
 // @author       Harzi66
 // @description  Find, remove and restore ruins using an independent session history.
 // @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA-RuineCleaner/main/CnC-TA-RuineCleaner.user.js
@@ -9,6 +9,9 @@
 // @match        https://*.alliances.commandandconquer.com/*/index.aspx*
 // @grant        none
 // ==/UserScript==
+
+// Version 0.3.11: 
+// - Prevent startup ReferenceErrors by safely accessing qx and webfrontend through window.
 
 (() => {
   'use strict';
@@ -26,7 +29,7 @@
     try {
       const params=new URLSearchParams(location.search);
       const preferred=params.get('langPreferred') || params.get('lang');
-      const locale=preferred || qx?.locale?.Manager?.getInstance?.()?.getLocale?.() || navigator.language || 'de';
+      const locale=preferred || window.qx?.locale?.Manager?.getInstance?.()?.getLocale?.() || navigator.language || 'de';
       const code=String(locale).toLowerCase().slice(0,2);
       return LANGS[code]?code:'de';
     } catch(_){return 'de';}
@@ -60,7 +63,7 @@
   const $ = id => panel.querySelector('#rc-' + id);
   function applyLanguage(){
     T=LANGS[lang]||LANGS.de;
-    $('title').textContent=`CnC-TA-RuineCleaner 0.3.10`;
+    $('title').textContent=`CnC-TA-RuineCleaner 0.3.11`;
     $('close').title=T.close; $('center-label').textContent=T.center; $('pick').textContent=picking?T.pickNow:T.pick;
     $('radius-label').textContent=T.radius; $('fields').textContent=T.fields;
     $('remove').textContent=T.remove; $('restore').textContent=T.restore(history.length);
@@ -253,7 +256,7 @@
     if(shouldShow)positionToolbarRestoreButton();
   }
   const api={open(){panel.style.display='block';syncToolbarRestoreButton();restorePanelPosition();setStatus(T.ready);updateControls();},openForRuin(obj){panel.style.display='block';syncToolbarRestoreButton();restorePanelPosition();const x=Number(obj?.get_RawX?.()),y=Number(obj?.get_RawY?.());if(Number.isFinite(x)&&Number.isFinite(y))setCenter(x,y,obj);else setStatus(T.selected);updateControls();},close(){panel.style.display='none';stopPick();syncToolbarRestoreButton();}};window[KEY]=api;
-  function registerScriptMenu(){try{const app=qx?.core?.Init?.getApplication?.();if(!app?.initDone||!app.getMenuBar?.()?.getScriptsButton){setTimeout(registerScriptMenu,1000);return;}
+  function registerScriptMenu(){try{const app=window.qx?.core?.Init?.getApplication?.();if(!app?.initDone||!app.getMenuBar?.()?.getScriptsButton){setTimeout(registerScriptMenu,1000);return;}
     const b=app.getMenuBar().getScriptsButton(),label='CnC-TA-RuineCleaner';if(b.getMenu()?.getChildren?.().some(i=>i.getLabel?.()===label))return;b.Add(label);const item=b.getMenu().getChildren().find(i=>i.getLabel?.()===label);if(item)item.addListener('execute',()=>api.open());
   }catch(e){console.error('[CnC-TA-RuineCleaner] Script-Menüeintrag:',e);setTimeout(registerScriptMenu,1500);}}
 
@@ -262,7 +265,7 @@
   // It uses the Cleaner warning-button appearance and never covers the toolbar itself.
   function registerToolbarRestoreButton(){
     try{
-      const app=qx?.core?.Init?.getApplication?.();
+      const app=window.qx?.core?.Init?.getApplication?.();
       const menuBar=app?.getMenuBar?.();
       const scriptsButton=menuBar?.getScriptsButton?.();
       if(!menuBar||!scriptsButton){setTimeout(registerToolbarRestoreButton,1000);return;}
@@ -290,7 +293,7 @@
   // entrypoint or history is called by Ruin Cleaner.
   function registerRegionContextButton(){
     try{
-      const MenuClass=webfrontend?.gui?.region?.RegionCityMenu;
+      const MenuClass=window.webfrontend?.gui?.region?.RegionCityMenu;
       const menu=MenuClass?.getInstance?.();
       if(!menu){setTimeout(registerRegionContextButton,1000);return;}
       if(menu.__rc036Listener)return;
@@ -319,5 +322,6 @@
       console.info('[CnC-TA-RuineCleaner] Kontextmenü-Integration bereit.');
     }catch(e){console.warn('[CnC-TA-RuineCleaner] Kontextmenü-Integration wartet:',e);setTimeout(registerRegionContextButton,1500);}
   }
-  registerScriptMenu();registerToolbarRestoreButton();registerRegionContextButton();console.info('[CnC-TA-RuineCleaner] Version 0.3.10 geladen (automatisches Schließen nach Entfernung, hervorgehobener Wiederherstellungsbutton).');
+  registerScriptMenu();registerToolbarRestoreButton();registerRegionContextButton();console.info('[CnC-TA-RuineCleaner] Version 0.3.11 geladen (automatisches Schließen nach Entfernung, hervorgehobener Wiederherstellungsbutton).');
 })();
+
