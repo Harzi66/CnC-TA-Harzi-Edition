@@ -307,3 +307,10 @@ Vielen Dank an alle ursprünglichen Autoren der Originalscripts.
 - alexos75
 - ffi82
 - Trinitroglycerol
+
+
+## Lizenzhinweise
+
+Für **eigene, originäre Bestandteile von Harzi / Harzi66** in diesem Repository gilt die [Harzi Free Use License](LICENSE). Private und sonstige nicht-kommerzielle Nutzung ist kostenlos gestattet. Jede kommerzielle Nutzung dieser eigenen Bestandteile bedarf der vorherigen ausdrücklichen schriftlichen Erlaubnis von Harzi / Harzi66.
+
+**Wichtig:** Dieses Repository enthält auch Scripts und Bestandteile anderer Entwickler sowie gemeinschaftlich weiterentwickelte oder auf fremdem Code basierende Scripts. Die LICENSE-Datei gilt ausdrücklich nicht pauschal für alle Dateien. Für solche Scripts und Bestandteile gelten weiterhin die jeweiligen ursprünglichen Lizenzen und Urheberrechtshinweise. Insbesondere wird keine bestehende Dritt- oder Open-Source-Lizenz durch die Harzi Free Use License ersetzt oder eingeschränkt. Bei gemischten bzw. abgeleiteten Scripts muss die jeweilige Lizenz des Gesamtwerks beachtet werden.
