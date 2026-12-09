@@ -4,6 +4,7 @@
 // @version        0.2.0
 // @description    Automatische Spielervertretung für C&C Tiberium Alliances
 // @author         Harzi66
+// @license         Harzi66 Harzi Free Use License
 // @match          https://*.alliances.commandandconquer.com/*/index.aspx*
 // @downloadURL    https://raw.githubusercontent.com/Harzi66/CnC-TA-SubSender-Harzi-Edition/main/CnC-TA%20SubSender%20-%20Harzi%20Edition.user.js
 // @updateURL      https://raw.githubusercontent.com/Harzi66/CnC-TA-SubSender-Harzi-Edition/main/CnC-TA%20SubSender%20-%20Harzi%20Edition.user.js
