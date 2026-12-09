@@ -7,6 +7,7 @@
 // @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA-RankingTool-HE/main/CnC-TA-RankingTool-HE.user.js
 // @updateURL    https://raw.githubusercontent.com/Harzi66/CnC-TA-RankingTool-HE/main/CnC-TA-RankingTool-HE.user.js
 // @author       Harzi
+// @license       Harzi Harzi Free Use License
 // @match        https://*.alliances.commandandconquer.com/*/index.aspx*
 // @grant        none
 // ==/UserScript==
