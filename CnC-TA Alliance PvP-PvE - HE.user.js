@@ -4,6 +4,7 @@
 // @version      0.6.0
 // @description  Zeigt PvP- und PvE-Ergebnisse der Mitglieder der eigenen Allianz im Allianzfenster.
 // @author       Harzi
+// @license       Harzi Harzi Free Use License
 // @match        https://*.alliances.commandandconquer.com/*/index.aspx*
 // @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA-Alliance-PvP-PvE-HE/main/CnC-TA%20Allianz%20PvP-PvE%20-%20HE.user.js
 // @updateURL    https://raw.githubusercontent.com/Harzi66/CnC-TA-Alliance-PvP-PvE-HE/main/CnC-TA%20Allianz%20PvP-PvE%20-%20HE.user.js
