@@ -3,6 +3,7 @@
 // @namespace    https://github.com/Harzi66
 // @version      0.3.11
 // @author       Harzi66
+// @license       Harzi66 Harzi Free Use License
 // @description  Find, remove and restore ruins using an independent session history.
 // @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA-RuineCleaner/main/CnC-TA-RuineCleaner.user.js
 // @updateURL    https://raw.githubusercontent.com/Harzi66/CnC-TA-RuineCleaner/main/CnC-TA-RuineCleaner.user.js
