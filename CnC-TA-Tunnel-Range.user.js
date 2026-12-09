@@ -5,7 +5,7 @@
 // @description  Displays tunnel ranges and evaluates nearby alliance tunnel activation from directly queried OFF data.
 // @author       Harzi66
 // @copyright    Copyright (c) 2026 Harzi66
-// @license      No license specified (all rights reserved)
+// @license      Harzi Free Use License
 // @homepageURL  https://github.com/Harzi66/CnC-TA_Tunnel-Range
 // @supportURL   https://github.com/Harzi66/CnC-TA_Tunnel-Range/issues
 // @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA_Tunnel-Range/main/CnC-TA-Tunnel-Range.user.js
