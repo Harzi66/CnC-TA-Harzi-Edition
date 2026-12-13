@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CnC-TA Kampfsimulator Auswahl - Harzi Edition
 // @namespace    CnC-TA-Harzi-Edition
-// @version      0.8.5
+// @version      0.8.7
 // @description  Auswahlmenü für TACS und TABS V2 mit integriertem Originalcode der jeweiligen Autoren.
 // @author       Harzi
 // @contributor  TACS: KRS_L | Contributions/Updates by WildKatana, CodeEcho, PythEch, Matthias Fuchs, Enceladus, TheLuminary, Panavia2, Da Xue, MrHIDEn, TheStriker, JDuarteDJ, null, g3gg0.de, Netquik
@@ -14,6 +14,16 @@
 // @downloadURL  https://raw.githubusercontent.com/Harzi66/CnC-TA-Kampfsimulator-HE/main/CnC-TA%20Kampfsimulator%20Auswahl%20-%20Harzi%20Edition.user.js
 // @updateURL    https://raw.githubusercontent.com/Harzi66/CnC-TA-Kampfsimulator-HE/main/CnC-TA%20Kampfsimulator%20Auswahl%20-%20Harzi%20Edition.user.js
 // ==/UserScript==
+
+// Changelog:
+//
+// Version 0.8.7:
+// - Fehler bei fehlenden Armeedaten behoben: get_ArmyUnits() wird vor dem Zugriff
+//   auf die Einheitenliste auf null geprüft.
+// - Bei nicht verfügbaren Armeedaten wird eine leere Einheitenliste verwendet.
+// - Eingebettete Originalsimulatoren werden mit String.raw übernommen, damit Regex-Backslashes erhalten bleiben.
+//
+
 
 
 
@@ -88,7 +98,7 @@
         }
     }
 
-    var TACS_ORIGINAL_SOURCE = `// ==UserScript==
+    var TACS_ORIGINAL_SOURCE = String.raw`// ==UserScript==
 // @name           TACS (Tiberium Alliances Combat Simulator)
 // @description    Allows you to simulate combat before actually attacking.
 // @namespace      https://*.alliances.commandandconquer.com/*/index.aspx*
@@ -238,7 +248,7 @@ codes by NetquiK
             "Version: ": ["Sürüm: ", "", "", "", "", "", "", "Versio: ", "Versiunea: ", "Versión: "],
             "Mark saved targets on region map": ["Kaydedilmiş hedefleri haritada işaretle", "Gespeicherte Ziele auf der Karte Markieren", "", "", "", "", "", "Merkitse tallennetut kohteet alue kartalle", "Marchează țintele salvate pe harta regiunii", "Mostrar en el mapa los objetivos grabados"],
             // region view
-            "Enable 'Double-click to (De)activate units'": ["Çift-tıklama ile birlikleri (de)aktifleştirmeyi etkinleştir", "Doppel-Klick zum Einheiten (De)-Aktivieren ", "", "", "", "", "", "Tuplaklikkaus aktivoi/deaktivoi yksiköt", "Activează \"Dublu click pentru a (De)activa unitățile\"", "Habilitar doble clic para des/activar unidades"],
+            "Enable 'Double-click to (De)activate units'": ["Çift-tıklama ile birlikleri (de)aktifleştirmeyi etkinleştir", "Doppel-Klick zum Einheiten (De)-Aktivieren ", "", "", "", "", "", "Tuplaklikkaus aktivoi/deaktivoi yksiköt", "Activează Dublu click pentru a (De)activa unitățile", "Habilitar doble clic para des/activar unidades"],
             "Show Loot Summary": ["", "Zeige Beute-Zusammenfassung", "", "", "", "", "", "", "Afișează rezumatul prăzii", "Mostrar resumen de botín"],
             "Show Resource Layout Window": ["", "", "", "", "", "", "", "", "Afișează fereastra cu schema resurselor", "Mostrar ventana de recursos de diseño"],
             "Show Stats During Attack": ["İstatistikleri saldırı sırasında göster", "Zeige Statistik während des Angriffs", "", "", "", "", "", "Näytä tiedot -ikkuna hyökkäyksen aikana", "Afișează statisticile în timpul atacului", "Mostrar estadísticas durante el ataque"],
@@ -2506,10 +2516,17 @@ codes by NetquiK
                             if (target_city != null) {
                                 var target_city_id = target_city.get_Id();
                                 var units = base_city.get_CityArmyFormationsManager().GetFormationByTargetBaseId(target_city_id);
-                                // MOD Make sure get_ArmyUnits is a function
-                                if (typeof units.get_ArmyUnits === "function") {
+                                // MOD FIX 0.8.6: Safely handle missing formation/army data.
+                                if (units && typeof units.get_ArmyUnits === "function") {
+                                    var armyUnits = units.get_ArmyUnits();
                                     this.view.lastUnits = units;
-                                    this.view.lastUnitList = units.get_ArmyUnits().l;
+                                    this.view.lastUnitList =
+                                        armyUnits && Array.isArray(armyUnits.l)
+                                            ? armyUnits.l
+                                            : [];
+                                } else {
+                                    this.view.lastUnits = null;
+                                    this.view.lastUnitList = [];
                                 }
                             }
                             this.attackUnitsLoaded = true;
@@ -4072,7 +4089,7 @@ codes by NetquiK
     if (/commandandconquer\.com/i.test(document.domain)) document.getElementsByTagName("head")[0].appendChild(TASuiteScript);
 
 })();`
-    var TABS_ORIGINAL_SOURCE = `// ==UserScript==
+    var TABS_ORIGINAL_SOURCE = String.raw`// ==UserScript==
 // @name            Tiberium Alliances Battle Simulator V2
 // @description     Allows you to simulate combat before actually attacking.
 // @author          Eistee & TheStriker & VisiG & Lobotommi & XDaast
